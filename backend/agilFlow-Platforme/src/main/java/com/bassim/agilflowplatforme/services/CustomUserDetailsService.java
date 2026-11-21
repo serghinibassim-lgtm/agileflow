@@ -12,9 +12,9 @@ import org.springframework.stereotype.Service;
 public class CustomUserDetailsService implements UserDetailsService {
 
 
-    private final UserServices userServices;
+    private final UserService userServices;
 
-    public CustomUserDetailsService(UserServices userServices) {
+    public CustomUserDetailsService(UserService userServices) {
         this.userServices = userServices;
     }
 

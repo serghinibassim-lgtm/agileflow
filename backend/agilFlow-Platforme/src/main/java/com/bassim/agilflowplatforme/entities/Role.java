@@ -17,9 +17,10 @@ public class Role {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String role_id;
     @Enumerated(EnumType.STRING)
-   private RoleName role;
+    private RoleName role;
+ //   @Column(length = 255)
+   // private String description;
 
-
-   // @ManyToMany(mappedBy = "roles", fetch = FetchType.LAZY)
-   //private Set<User>users=new HashSet<>();
+    // @ManyToMany(mappedBy = "roles", fetch = FetchType.LAZY)
+    //private Set<User>users=new HashSet<>();
 }

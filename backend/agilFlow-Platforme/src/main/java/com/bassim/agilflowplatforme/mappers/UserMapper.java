@@ -1,48 +1,38 @@
 package com.bassim.agilflowplatforme.mappers;
 
-
-import com.bassim.agilflowplatforme.dto.UserRequestDTO;
-import com.bassim.agilflowplatforme.dto.UserResponseDTO;
-import com.bassim.agilflowplatforme.entities.Role;
+import com.bassim.agilflowplatforme.dto.user.CreateUserRequest;
+import com.bassim.agilflowplatforme.dto.user.UpdateUserRequest;
+import com.bassim.agilflowplatforme.dto.user.UserResponse;
 import com.bassim.agilflowplatforme.entities.User;
-import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
-@Component
 public class UserMapper {
 
-    public User toEntity(UserRequestDTO userRequestDTO){
-        if(userRequestDTO==null){
-            return null;
-        }
-        return User.builder().
-                firstname(userRequestDTO.firstname()).
-                lastname(userRequestDTO.lastname()).
-                email(userRequestDTO.email()).
-                password(userRequestDTO.password())
-                .build();
+    public static User toEntity(CreateUserRequest request) {
+        if (request == null) return null;
+        User user = new User();
+        user.setFirstname(request.firstname());
+        user.setLastname(request.lastname());
+        user.setEmail(request.email());
+        user.setPassword(request.password());
+        return user;
     }
 
-    public static UserResponseDTO toResponseDto(User user){
-        if(user==null) return null;
-
-        Set<Role> rolNames=(user.getRoles()!=null)? new HashSet<>(user.getRoles()) :
-                Collections.emptySet();
-
-
-        return new UserResponseDTO(
-                user.getUser_id(),
-                user.getFirstname(),
-                user.getLastname(),
-                user.getEmail(),
-                user.getPassword(),rolNames);
+    public static void updateEntity(User user, UpdateUserRequest request) {
+        if (user == null || request == null) return;
+        user.setFirstname(request.firstname());
+        user.setLastname(request.lastname());
+        user.setEmail(request.email());
     }
 
-
-    public void updateEntityFromDto(){
-
+    public static UserResponse toResponse(User user) {
+        if (user == null) return null;
+        Set<String> roles = user.getRoles() == null ? new HashSet<>() :
+                user.getRoles().stream().map(r -> r.getRole().name()).collect(java.util.stream.Collectors.toSet());
+        UUID orgId = user.getOrganization() == null ? null : user.getOrganization().getId();
+        return new UserResponse(user.getUser_id(), user.getFirstname(), user.getLastname(), user.getEmail(), orgId, roles);
     }
 }

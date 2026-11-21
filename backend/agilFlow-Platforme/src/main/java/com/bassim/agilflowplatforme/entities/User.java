@@ -34,4 +34,7 @@ public class User {
     private Set<Role> roles = new HashSet<>();
 
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false)
+    private Organization organization;
 }
