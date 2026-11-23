@@ -1,0 +1,134 @@
+<div class="space-y-6">
+  <app-page-header title="Product Backlog" subtitle="Priorisez les besoins et suivez les critères d'acceptation.">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-56">
+      <mat-label>Projet</mat-label>
+      <mat-select [value]="projectFilter" (selectionChange)="applyProjectFilter($event.value)">
+        <mat-option value="">Tous les projets</mat-option>
+        @for (project of projects(); track project.id) {
+          <mat-option [value]="project.id">{{ project.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (canManageBacklog()) {
+      <button type="button" mat-flat-button color="primary" (click)="openCreate()">
+        <mat-icon>add</mat-icon>
+        Nouvel élément
+      </button>
+    }
+  </app-page-header>
+
+  @if (items().length) {
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div class="overflow-x-auto">
+        <table mat-table [dataSource]="dataSource" matSort class="w-full">
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Élément</th>
+            <td mat-cell *matCellDef="let item">
+              <p class="font-medium text-slate-900">{{ item.title }}</p>
+              <p class="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                {{ item.description || 'Sans description' }}
+              </p>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let item">
+              <app-status-badge [value]="item.type" kind="type" />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let item">
+              <app-status-badge [value]="item.status" kind="backlog" />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Priorité</th>
+            <td mat-cell *matCellDef="let item" class="font-semibold text-slate-700">
+              {{ item.priority ?? '—' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="storyPoints">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Points</th>
+            <td mat-cell *matCellDef="let item" class="text-slate-600">
+              {{ item.storyPoints ?? '—' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="criteria">
+            <th mat-header-cell *matHeaderCellDef>Critères</th>
+            <td mat-cell *matCellDef="let item">
+              <button
+                type="button"
+                mat-stroked-button
+                [matBadge]="criteriaCount(item.id)"
+                [matBadgeHidden]="!criteriaCount(item.id)"
+                matBadgeColor="primary"
+                matBadgeSize="small"
+                (click)="openCriteria(item)"
+              >
+                <mat-icon>checklist</mat-icon>
+                Critères
+              </button>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+            <td mat-cell *matCellDef="let item">
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  mat-icon-button
+                  matTooltip="Actions"
+                  [matMenuTriggerFor]="backlogMenu"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #backlogMenu="matMenu">
+                  @if (canManageBacklog()) {
+                    <button type="button" mat-menu-item (click)="openEdit(item)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Modifier</span>
+                    </button>
+                  }
+                  <button type="button" mat-menu-item (click)="openCriteria(item)">
+                    <mat-icon>checklist</mat-icon>
+                    <span>Critères d’acceptation</span>
+                  </button>
+                  @if (canManageBacklog()) {
+                    <button type="button" mat-menu-item (click)="remove(item)">
+                      <mat-icon color="warn">delete</mat-icon>
+                      <span>Supprimer</span>
+                    </button>
+                  }
+                </mat-menu>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" [pageSize]="10" showFirstLastButtons />
+    </div>
+  } @else {
+    <app-empty-state
+      icon="list_alt"
+      title="Backlog vide"
+      message="Ajoutez des user stories, fonctionnalités ou bugs pour préparer vos sprints."
+    >
+      @if (canManageBacklog()) {
+        <button type="button" mat-flat-button color="primary" (click)="openCreate()">
+          <mat-icon>add</mat-icon>
+          Ajouter un élément
+        </button>
+      }
+    </app-empty-state>
+  }
+</div>

@@ -1,0 +1,30 @@
+<h2 mat-dialog-title class="flex items-center gap-3">
+  <span
+    class="flex h-10 w-10 items-center justify-center rounded-full"
+    [class.bg-rose-50]="data.danger"
+    [class.text-rose-600]="data.danger"
+    [class.bg-indigo-50]="!data.danger"
+    [class.text-indigo-600]="!data.danger"
+  >
+    <mat-icon>{{ data.icon ?? (data.danger ? 'warning' : 'help') }}</mat-icon>
+  </span>
+  {{ data.title }}
+</h2>
+
+<mat-dialog-content>
+  <p class="text-sm text-slate-600">{{ data.message }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-stroked-button (click)="close(false)">
+    {{ data.cancelLabel ?? 'Annuler' }}
+  </button>
+  <button
+    type="button"
+    mat-flat-button
+    [color]="data.danger ? 'warn' : 'primary'"
+    (click)="close(true)"
+  >
+    {{ data.confirmLabel ?? 'Confirmer' }}
+  </button>
+</mat-dialog-actions>

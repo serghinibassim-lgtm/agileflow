@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>{{ user ? 'Modifier un utilisateur' : 'Nouvel utilisateur' }}</h2>
+
+<mat-dialog-content>
+  <p class="mb-5 text-sm text-slate-500">
+    {{ user ? 'Mettez à jour les informations du compte.' : 'Créez un compte et attribuez ses rôles.' }}
+  </p>
+
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Prénom</mat-label>
+        <input matInput formControlName="firstname" placeholder="Prénom" />
+        @if (form.controls.firstname.touched && form.controls.firstname.invalid) {
+          <mat-error>Le prénom est requis.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="lastname" placeholder="Nom" />
+        @if (form.controls.lastname.touched && form.controls.lastname.invalid) {
+          <mat-error>Le nom est requis.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Adresse email</mat-label>
+      <mat-icon matPrefix>mail</mat-icon>
+      <input matInput type="email" formControlName="email" placeholder="utilisateur@agileflow.com" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <mat-error>Une adresse email valide est requise.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (!user) {
+      <mat-form-field appearance="outline">
+        <mat-label>Mot de passe</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput type="password" formControlName="password" placeholder="Minimum 4 caractères" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <mat-error>Le mot de passe doit contenir au moins 4 caractères.</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Organisation</mat-label>
+      <mat-select formControlName="organizationId">
+        <mat-option value="">Aucune organisation</mat-option>
+        @for (organization of organizations; track organization.id) {
+          <mat-option [value]="organization.id">{{ organization.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div>
+      <p class="mb-2 text-sm font-medium text-slate-700">Rôles</p>
+      <mat-chip-listbox multiple aria-label="Rôles de l'utilisateur">
+        @for (role of roles; track role.roleId) {
+          <mat-chip-option
+            [selected]="selectedRoleIds.has(role.roleId)"
+            (selectionChange)="toggleRole(role.roleId, $event.selected)"
+          >
+            {{ roleLabel(role.role) }}
+          </mat-chip-option>
+        }
+      </mat-chip-listbox>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
+    @if (saving) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>save</mat-icon>
+    }
+    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,111 @@
+<div class="space-y-6">
+  <app-page-header title="Projets" subtitle="Suivez vos projets et leur avancement.">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-52">
+      <mat-label>Statut</mat-label>
+      <mat-select [value]="statusFilter" (selectionChange)="statusFilter = $event.value">
+        <mat-option value="">Tous les statuts</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (canCreateProject()) {
+      <button type="button" mat-flat-button color="primary" (click)="openCreate()">
+        <mat-icon>add</mat-icon>
+        Nouveau projet
+      </button>
+    }
+  </app-page-header>
+
+  @if (filteredProjects().length) {
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      @for (project of filteredProjects(); track project.id) {
+        <mat-card
+          appearance="outlined"
+          class="flex flex-col transition hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <mat-card-content class="!flex !flex-1 !flex-col !p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <mat-icon>folder</mat-icon>
+              </div>
+              <app-status-badge [value]="project.status" kind="project" />
+            </div>
+
+            <h2 class="mt-4 text-base font-semibold text-slate-900">{{ project.name }}</h2>
+            <p class="mt-1 line-clamp-2 min-h-10 text-sm text-slate-500">
+              {{ project.description || 'Aucune description fournie.' }}
+            </p>
+
+            <div class="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+              <div>
+                <p class="flex items-center gap-1 font-semibold uppercase tracking-wide text-slate-400">
+                  <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">play_arrow</mat-icon>
+                  Début
+                </p>
+                <p class="mt-0.5 text-slate-700">{{ dateLabel(project.startDate) }}</p>
+              </div>
+              <div>
+                <p class="flex items-center gap-1 font-semibold uppercase tracking-wide text-slate-400">
+                  <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">flag</mat-icon>
+                  Fin prévue
+                </p>
+                <p class="mt-0.5 text-slate-700">{{ dateLabel(project.endDate) }}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <a mat-stroked-button [routerLink]="['/backlog']" [queryParams]="{ projectId: project.id }">
+                <mat-icon>list_alt</mat-icon>
+                Backlog
+              </a>
+              <a mat-stroked-button [routerLink]="['/sprints']" [queryParams]="{ projectId: project.id }">
+                <mat-icon>directions_run</mat-icon>
+                Sprints
+              </a>
+            </div>
+
+            @if (canEditProject() || canDeleteProject()) {
+              <div class="mt-auto flex justify-end gap-1 border-t border-slate-100 pt-4">
+                @if (canEditProject()) {
+                  <button
+                    type="button"
+                    mat-icon-button
+                    matTooltip="Modifier le projet"
+                    (click)="openEdit(project)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                }
+                @if (canDeleteProject()) {
+                  <button
+                    type="button"
+                    mat-icon-button
+                    color="warn"
+                    matTooltip="Supprimer le projet"
+                    (click)="remove(project)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      icon="folder_open"
+      title="Aucun projet"
+      message="Créez votre premier projet pour organiser vos équipes et vos sprints."
+    >
+      @if (canCreateProject()) {
+        <button type="button" mat-flat-button color="primary" (click)="openCreate()">
+          <mat-icon>add</mat-icon>
+          Créer un projet
+        </button>
+      }
+    </app-empty-state>
+  }
+</div>

@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>{{ organization ? 'Modifier l’organisation' : 'Nouvelle organisation' }}</h2>
+
+<mat-dialog-content>
+  <p class="mb-5 text-sm text-slate-500">Renseignez les informations de l'organisation.</p>
+
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Nom</mat-label>
+      <input matInput formControlName="name" placeholder="Entreprise ABC" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <mat-error>Le nom est requis.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="2"></textarea>
+    </mat-form-field>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <mat-icon matPrefix>mail</mat-icon>
+        <input matInput type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <mat-error>Adresse email invalide.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Téléphone</mat-label>
+        <mat-icon matPrefix>phone</mat-icon>
+        <input matInput formControlName="phone" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Adresse</mat-label>
+      <mat-icon matPrefix>place</mat-icon>
+      <input matInput formControlName="address" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
+    @if (saving) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>save</mat-icon>
+    }
+    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,86 @@
+<h2 mat-dialog-title>{{ sprint ? 'Modifier le sprint' : 'Nouveau sprint' }}</h2>
+
+<mat-dialog-content>
+  <p class="mb-5 text-sm text-slate-500">
+    {{ sprint ? 'Mettez à jour les informations du sprint.' : 'Planifiez un nouveau sprint pour un projet.' }}
+  </p>
+
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Nom du sprint</mat-label>
+      <input matInput formControlName="name" placeholder="Sprint 1" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <mat-error>Le nom du sprint est requis.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Objectif du sprint</mat-label>
+      <textarea
+        matInput
+        formControlName="goal"
+        rows="2"
+        placeholder="Objectif principal du sprint..."
+      ></textarea>
+    </mat-form-field>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Date de début</mat-label>
+        <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+        <mat-datepicker #startPicker />
+        @if (form.controls.startDate.touched && form.controls.startDate.invalid) {
+          <mat-error>La date de début est requise.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Date de fin</mat-label>
+        <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+        <mat-datepicker #endPicker />
+        @if (form.controls.endDate.touched && form.controls.endDate.invalid) {
+          <mat-error>La date de fin est requise.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Statut</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (!sprint) {
+        <mat-form-field appearance="outline">
+          <mat-label>Projet</mat-label>
+          <mat-select formControlName="projectId">
+            @for (project of projects; track project.id) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.projectId.touched && form.controls.projectId.invalid) {
+            <mat-error>Le projet est requis.</mat-error>
+          }
+        </mat-form-field>
+      }
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
+    @if (saving) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>save</mat-icon>
+    }
+    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+  </button>
+</mat-dialog-actions>

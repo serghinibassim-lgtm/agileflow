@@ -1,0 +1,109 @@
+<div class="space-y-6">
+  <app-page-header title="Équipes" subtitle="Organisez vos équipes et leurs membres.">
+    @if (canManageTeams()) {
+      <button type="button" mat-flat-button color="primary" (click)="openCreate()">
+        <mat-icon>group_add</mat-icon>
+        Nouvelle équipe
+      </button>
+    }
+  </app-page-header>
+
+  @if (teams().length) {
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      @for (team of teams(); track team.id) {
+        <mat-card appearance="outlined" class="flex flex-col transition hover:-translate-y-0.5 hover:shadow-md">
+          <mat-card-content class="!flex !flex-1 !flex-col !p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <mat-icon>groups</mat-icon>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-chip-set>
+                  <mat-basic-chip class="!bg-slate-100 !text-slate-600">
+                    {{ memberCount(team.id) }} membre(s)
+                  </mat-basic-chip>
+                </mat-chip-set>
+                <button
+                  type="button"
+                  mat-icon-button
+                  matTooltip="Actions"
+                  [matMenuTriggerFor]="teamMenu"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #teamMenu="matMenu">
+                  <button type="button" mat-menu-item (click)="openMembers(team)">
+                    <mat-icon>group</mat-icon>
+                    <span>Membres</span>
+                  </button>
+                  @if (canManageTeams()) {
+                    <button type="button" mat-menu-item (click)="openEdit(team)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Modifier</span>
+                    </button>
+                  }
+                  @if (canDeleteTeam()) {
+                    <button type="button" mat-menu-item (click)="remove(team)">
+                      <mat-icon color="warn">delete</mat-icon>
+                      <span>Supprimer</span>
+                    </button>
+                  }
+                </mat-menu>
+              </div>
+            </div>
+
+            <h2 class="mt-4 text-base font-semibold text-slate-900">{{ team.name }}</h2>
+            <p class="mt-1 line-clamp-2 min-h-10 text-sm text-slate-500">
+              {{ team.description || 'Aucune description fournie.' }}
+            </p>
+
+            <div class="mt-4 flex -space-x-2">
+              @for (member of membersOf(team.id).slice(0, 4); track member.id) {
+                <div
+                  class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-indigo-100 text-[10px] font-bold text-indigo-700"
+                  [matTooltip]="userName(member.userId)"
+                >
+                  {{ userName(member.userId) | initials }}
+                </div>
+              }
+              @if (memberCount(team.id) > 4) {
+                <div
+                  class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-slate-200 text-[10px] font-bold text-slate-600"
+                >
+                  +{{ memberCount(team.id) - 4 }}
+                </div>
+              }
+            </div>
+
+            <div class="mt-auto flex justify-end gap-1 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                mat-stroked-button
+                [matBadge]="memberCount(team.id)"
+                matBadgeColor="primary"
+                matBadgeSize="small"
+                (click)="openMembers(team)"
+              >
+                <mat-icon>group</mat-icon>
+                Membres
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      icon="groups"
+      title="Aucune équipe"
+      message="Créez une équipe pour rassembler vos développeurs, Product Owner et Scrum Master."
+    >
+      @if (canManageTeams()) {
+        <button type="button" mat-flat-button color="primary" (click)="openCreate()">
+          <mat-icon>group_add</mat-icon>
+          Créer une équipe
+        </button>
+      }
+    </app-empty-state>
+  }
+</div>

@@ -1,3 +1,123 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family:
+      Roboto,
+      Inter,
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background-color: #c7d2fe;
+    color: #1e1b4b;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Angular Material tweaks
+   -------------------------------------------------------------------------- */
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-card {
+  border-radius: 1rem;
+}
+
+.mat-mdc-dialog-surface {
+  border-radius: 1.25rem !important;
+}
+
+.mat-mdc-snack-bar-container.snack-success {
+  --mat-snack-bar-container-color: #065f46;
+  --mat-snack-bar-supporting-text-color: #ecfdf5;
+  --mat-snack-bar-button-color: #a7f3d0;
+}
+
+.mat-mdc-snack-bar-container.snack-error {
+  --mat-snack-bar-container-color: #9f1239;
+  --mat-snack-bar-supporting-text-color: #fff1f2;
+  --mat-snack-bar-button-color: #fecdd3;
+}
+
+.mat-mdc-snack-bar-container.snack-info {
+  --mat-snack-bar-container-color: #1e3a8a;
+  --mat-snack-bar-supporting-text-color: #eff6ff;
+  --mat-snack-bar-button-color: #bfdbfe;
+}
+
+/* Sidenav width */
+mat-sidenav {
+  width: 18rem;
+}
+
+/* Active item in the sidenav */
+.active-nav {
+  background-color: var(--mat-sys-secondary-container) !important;
+  color: var(--mat-sys-on-secondary-container) !important;
+}
+
+.active-nav .mat-icon {
+  color: var(--mat-sys-on-secondary-container);
+}
+
+/* Status chips rendered by the shared status badge */
+.status-chip {
+  --mat-chip-container-height: 26px;
+  --mat-chip-label-text-size: 12px;
+  --mat-chip-label-text-weight: 600;
+  --mat-chip-container-shape: 999px;
+  --mat-chip-outline-width: 0;
+}
+
+/* Kanban columns */
+.kanban-column {
+  min-height: 24rem;
+}
+
+.kanban-task {
+  cursor: grab;
+}
+
+.kanban-task:active {
+  cursor: grabbing;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

@@ -1,0 +1,98 @@
+<h2 mat-dialog-title>{{ task ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h2>
+
+<mat-dialog-content>
+  <p class="mb-5 text-sm text-slate-500">
+    {{ task ? 'Mettez à jour les informations de la tâche.' : 'Créez une tâche et rattachez-la au sprint backlog.' }}
+  </p>
+
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Titre</mat-label>
+      <input matInput formControlName="title" placeholder="Implémenter la page de connexion" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <mat-error>Le titre est requis.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="3"
+        placeholder="Détails techniques ou fonctionnels..."
+      ></textarea>
+    </mat-form-field>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Statut</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Priorité</mat-label>
+        <mat-select formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <mat-option [value]="priority">{{ priorityLabel(priority) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Échéance</mat-label>
+        <input matInput [matDatepicker]="dueDatePicker" formControlName="dueDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="dueDatePicker" />
+        <mat-datepicker #dueDatePicker />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Assigné à</mat-label>
+        <mat-select formControlName="assignedToId">
+          <mat-option value="">Non assigné</mat-option>
+          @for (user of users; track user.userId) {
+            <mat-option [value]="user.userId">{{ user.firstname }} {{ user.lastname }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (!task) {
+      <mat-form-field appearance="outline">
+        <mat-label>Sprint backlog item</mat-label>
+        <mat-select formControlName="sprintBacklogItemId">
+          @for (item of sprintItems; track item.id) {
+            <mat-option [value]="item.id">{{ sprintItemLabel(item) }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.sprintBacklogItemId.touched && form.controls.sprintBacklogItemId.invalid) {
+          <mat-error>Sélectionnez un élément du sprint backlog.</mat-error>
+        }
+      </mat-form-field>
+      @if (!sprintItems.length) {
+        <p class="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
+          <mat-icon class="!h-4 !w-4 !text-[16px]">warning</mat-icon>
+          Aucun élément de sprint backlog. Ajoutez d'abord un élément dans un sprint.
+        </p>
+      }
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
+    @if (saving) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>save</mat-icon>
+    }
+    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,165 @@
+<div class="grid min-h-screen bg-slate-950 lg:grid-cols-2">
+  <div class="relative hidden overflow-hidden bg-slate-950 p-12 lg:flex lg:flex-col lg:justify-between">
+    <!-- Halos lumineux d'arrière-plan -->
+    <div class="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl"></div>
+    <div
+      class="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+    <!-- 1. En-tête : Logo + Sous-titre regroupés -->
+    <div class="relative z-10">
+      <a
+        routerLink="/"
+        class="group inline-flex items-center gap-3 rounded-xl focus:outline-none"
+        aria-label="Accueil AgilFlow"
+      >
+        <div
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md ring-1 ring-white/20 transition-transform duration-200 group-hover:scale-105">
+          <img
+            src="agilflowlogo.jpeg"
+            alt="Logo AgilFlow"
+            class="h-full w-full rounded-md object-contain"
+          />
+        </div>
+        <div class="flex flex-col">
+        <span class="text-xl font-extrabold tracking-tight text-white">
+          Agil<span class="text-indigo-400">Flow</span>
+        </span>
+          <span class="text-xs font-medium text-slate-400">
+          Gestion de projets Agile &amp; Scrum
+        </span>
+        </div>
+      </a>
+    </div>
+
+    <!-- 2. Contenu central : Accroche + Grille de fonctionnalités -->
+    <div class="relative z-10 max-w-lg">
+
+      <h1 class="text-4xl font-bold leading-tight tracking-tight text-white">
+        Pilotez vos projets Agile avec clarté.
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-slate-300">
+        Centralisez vos équipes, vos backlogs, vos sprints et vos tâches dans une plateforme unique
+        pensée pour la performance.
+      </p>
+
+      <div class="mt-10 grid grid-cols-3 gap-4">
+        @for (feature of features; track feature.label) {
+          <div
+            class="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm transition-colors hover:border-indigo-400/30 hover:bg-white/[0.07]">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300">
+              <mat-icon class="!h-6 !w-6 !text-[24px]">{{ feature.icon }}</mat-icon>
+            </div>
+            <p class="mt-3 text-xs font-medium leading-snug text-slate-200">{{ feature.label }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+
+  <div class="flex items-center justify-center bg-slate-50 px-5 py-12">
+    <div class="w-full max-w-md">
+
+      <div class="relative z-10 my-4">
+        <a
+          routerLink="/"
+          class="group inline-flex items-center gap-3 rounded-xl focus:outline-none"
+          aria-label="Accueil AgilFlow"
+        >
+          <div
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md ring-1 ring-white/10 transition-transform duration-200 group-hover:scale-105">
+            <img
+              src="agilflowlogo.jpeg"
+              alt="Logo AgilFlow"
+              class="h-full w-full rounded-md object-contain"
+            />
+          </div>
+          <div class="flex flex-col">
+        <span class="text-xl font-extrabold tracking-tight text-black">
+          Agil<span class="text-indigo-400">Flow</span>
+        </span>
+
+          </div>
+        </a>
+      </div>
+
+      <mat-card appearance="outlined" class="!rounded-3xl">
+        <mat-card-content class="!p-6 sm:!p-8">
+          <h2 class="text-2xl font-bold text-slate-900">Connexion</h2>
+          <p class="mt-1 text-sm text-slate-500">Accédez à votre espace de travail AgileFlow.</p>
+
+          <form class="mt-6 space-y-3" [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field appearance="outline">
+              <mat-label>Adresse email</mat-label>
+              <mat-icon matPrefix>mail</mat-icon>
+              <input
+                matInput
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="vous@agileflow.com"
+              />
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <mat-error>Une adresse email valide est requise.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Mot de passe</mat-label>
+              <mat-icon matPrefix>lock</mat-icon>
+              <input
+                matInput
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                mat-icon-button
+                matSuffix
+                [matTooltip]="hidePassword() ? 'Afficher' : 'Masquer'"
+                (click)="togglePassword()"
+              >
+                <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <mat-error>Le mot de passe est requis.</mat-error>
+              }
+            </mat-form-field>
+
+            <button
+              type="submit"
+              mat-flat-button
+              color="primary"
+              class="!h-12 w-full"
+              [disabled]="loading() || form.invalid"
+            >
+              @if (loading()) {
+                <mat-spinner diameter="20"/>
+              } @else {
+                <mat-icon>login</mat-icon>
+              }
+              @if (loading()) {
+                <span>Connexion...</span>
+              } @else {
+                <span>Se connecter</span>
+              }
+            </button>
+          </form>
+
+          <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Comptes de démonstration
+            </p>
+            <div class="mt-3 space-y-2 text-xs text-slate-600">
+              <p><span class="font-semibold">Admin :</span> admin.sys&#64;agileflow.com / Password123!</p>
+              <p><span class="font-semibold">Product Owner :</span> po&#64;agileflow.com / Password123!</p>
+              <p><span class="font-semibold">Développeur :</span> dev&#64;agileflow.com / Password123!</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

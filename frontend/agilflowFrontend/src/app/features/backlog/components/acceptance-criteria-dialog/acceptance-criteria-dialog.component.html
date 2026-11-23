@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>Critères d’acceptation</h2>
+
+<mat-dialog-content>
+  <p class="mb-4 text-sm text-slate-500">
+    {{ data.item.title }} · Définissez les conditions de validation de cet élément.
+  </p>
+
+  @if (canManageCriteria()) {
+    <div class="flex items-start gap-2">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
+        <mat-label>Nouveau critère</mat-label>
+        <input
+          matInput
+          [formControl]="criterionControl"
+          placeholder="Ex : l'utilisateur peut se connecter avec un email valide"
+          (keyup.enter)="add()"
+        />
+      </mat-form-field>
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="!h-14"
+        [disabled]="!criterionControl.value.trim()"
+        (click)="add()"
+      >
+        <mat-icon>add</mat-icon>
+        Ajouter
+      </button>
+    </div>
+
+    <mat-divider class="!my-4" />
+  }
+
+  @if (criteria().length) {
+    <mat-list>
+      @for (criterion of criteria(); track criterion.id) {
+        <mat-list-item>
+          <mat-icon
+            matListItemIcon
+            [class.text-emerald-600]="criterion.completed"
+            [class.text-slate-400]="!criterion.completed"
+          >
+            {{ criterion.completed ? 'check_circle' : 'radio_button_unchecked' }}
+          </mat-icon>
+          <span matListItemTitle class="!text-sm">{{ criterion.description }}</span>
+          @if (canManageCriteria()) {
+            <button
+              type="button"
+              mat-icon-button
+              color="warn"
+              matTooltip="Supprimer le critère"
+              (click)="remove(criterion)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </mat-list-item>
+      }
+    </mat-list>
+  } @else {
+    <div class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+      Aucun critère d'acceptation.
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-flat-button color="primary" (click)="close()">Fermer</button>
+</mat-dialog-actions>

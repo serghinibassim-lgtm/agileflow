@@ -1,0 +1,22 @@
+<div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+  <mat-card appearance="outlined" class="w-full max-w-md !rounded-3xl">
+    <mat-card-content class="!p-8 text-center">
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+        <mat-icon class="!h-8 !w-8 !text-[32px]">lock</mat-icon>
+      </div>
+      <h1 class="mt-5 text-2xl font-bold text-slate-900">Accès refusé</h1>
+      <p class="mt-2 text-sm text-slate-500">
+        Vous n'avez pas les permissions nécessaires pour accéder à cette page.
+      </p>
+      <a
+        mat-flat-button
+        color="primary"
+        routerLink="/dashboard"
+        class="!mt-6"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        Retour au tableau de bord
+      </a>
+    </mat-card-content>
+  </mat-card>
+</div>

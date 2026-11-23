@@ -1,0 +1,69 @@
+<h2 mat-dialog-title>Membres · {{ data.team.name }}</h2>
+
+<mat-dialog-content>
+  <p class="mb-4 text-sm text-slate-500">Ajoutez ou retirez les membres de cette équipe.</p>
+
+  @if (canManageMembers()) {
+    <div class="flex items-start gap-2">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
+        <mat-label>Utilisateur</mat-label>
+        <mat-select [formControl]="memberControl">
+          @for (user of availableUsers(); track user.userId) {
+            <mat-option [value]="user.userId">
+              {{ user.firstname }} {{ user.lastname }} ({{ user.email }})
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="!h-14"
+        [disabled]="!memberControl.value"
+        (click)="addMember()"
+      >
+        <mat-icon>person_add</mat-icon>
+        Ajouter
+      </button>
+    </div>
+
+    <mat-divider class="!my-4" />
+  }
+
+  @if (members().length) {
+    <mat-list>
+      @for (member of members(); track member.id) {
+        <mat-list-item>
+          <div
+            matListItemAvatar
+            class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700"
+          >
+            {{ userName(member.userId) | initials }}
+          </div>
+          <span matListItemTitle class="!text-sm">{{ userName(member.userId) }}</span>
+          <span matListItemLine class="!text-xs">{{ userEmail(member.userId) }}</span>
+          @if (canManageMembers()) {
+            <button
+              type="button"
+              mat-icon-button
+              color="warn"
+              matTooltip="Retirer le membre"
+              (click)="removeMember(member)"
+            >
+              <mat-icon>person_remove</mat-icon>
+            </button>
+          }
+        </mat-list-item>
+      }
+    </mat-list>
+  } @else {
+    <div class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+      Aucun membre dans cette équipe.
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-flat-button color="primary" (click)="close()">Fermer</button>
+</mat-dialog-actions>

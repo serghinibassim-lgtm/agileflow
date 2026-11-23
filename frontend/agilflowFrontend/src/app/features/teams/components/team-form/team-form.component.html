@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ team ? 'Modifier l’équipe' : 'Nouvelle équipe' }}</h2>
+
+<mat-dialog-content>
+  <p class="mb-5 text-sm text-slate-500">
+    {{ team ? 'Mettez à jour les informations de l’équipe.' : 'Créez une équipe et rattachez-la à une organisation.' }}
+  </p>
+
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Nom de l'équipe</mat-label>
+      <input matInput formControlName="name" placeholder="Équipe Développement Backend" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <mat-error>Le nom de l'équipe est requis.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="3"
+        placeholder="Rôle et périmètre de l'équipe..."
+      ></textarea>
+    </mat-form-field>
+
+    @if (!team) {
+      <mat-form-field appearance="outline">
+        <mat-label>Organisation</mat-label>
+        <mat-select formControlName="organizationId">
+          @for (organization of organizations; track organization.id) {
+            <mat-option [value]="organization.id">{{ organization.name }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.organizationId.touched && form.controls.organizationId.invalid) {
+          <mat-error>L'organisation est requise.</mat-error>
+        }
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
+  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
+    @if (saving) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>save</mat-icon>
+    }
+    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+  </button>
+</mat-dialog-actions>
