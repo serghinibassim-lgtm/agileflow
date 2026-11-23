@@ -18,11 +18,6 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("/")
-    public String home() {
-        return "Bienvenue sur l'API AgileFlow ! L'application fonctionne correctement.";
-    }
-
     @GetMapping("/users")
     public List<UserResponse> displayUsers() {
         return userService.findAll();
@@ -47,47 +42,7 @@ public class UserController {
     public void deleteUser(@PathVariable String id) {
         userService.deleteById(id);
     }
-/*
-    @GetMapping("/admin_sys")
-    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN_SYS')")
-    public String helloadmin() {
-        return "hello admin system (accès réservé à ADMIN_SYS)";
-    }
-
-    @GetMapping("/devlopper")
-    @org.springframework.security.access.prepost.PreAuthorize("hasRole('DEVELOPPER')")
-    public String hellodevloper() {
-        return "hello devlopper (accès réservé à DEVELOPPER)";
-    }
-
-    @GetMapping("/scrumMaster")
-    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SCRUM_MASTER')")
-    public String helloScrumMaster() {
-        return "hello scrum master (accès réservé à SCRUM_MASTER)";
-    }
-
-    @GetMapping("/adminOrganisation")
-    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN_ORGANISATION')")
-    public String helloadminOrganisation() {
-        return "hello admin Organisation (accès réservé à ADMIN_ORGANISATION)";
-    }
-
-    @GetMapping("/productOwner")
-    @org.springframework.security.access.prepost.PreAuthorize("hasRole('PRODUCT_OWNER')")
-    public String helloProductOwner() {
-        return "hello Product Owner (accès réservé à PRODUCT_OWNER)";
-    }
-
-    @GetMapping("/404")
-    public void notfoundtest() {
-        throw new com.bassim.agilflowplatforme.exception.ResourceNotFoundException(" cet page n'exit pas  set pour test ");
-    }
-
-    @GetMapping("/409")
-    public void alreadyexist() {
-        throw new com.bassim.agilflowplatforme.exception.ResourceAlreadyExistsException(" cet page n'exit pas  set pour tst des conflit  ");
-    }
 
 
- */
+
 }
