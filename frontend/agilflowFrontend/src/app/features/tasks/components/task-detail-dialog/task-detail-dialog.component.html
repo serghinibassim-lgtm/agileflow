@@ -1,71 +1,75 @@
-<h2 mat-dialog-title class="flex items-center gap-3">
-  <span class="min-w-0 flex-1 truncate">{{ task.title }}</span>
-  <button type="button" mat-icon-button matTooltip="Fermer" (click)="close()">
-    <mat-icon>close</mat-icon>
+<!-- Modal Header -->
+<div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div class="min-w-0 pr-4">
+    <h2 class="text-base font-bold text-slate-900 tracking-tight truncate">
+      {{ task.title }}
+    </h2>
+    <p class="text-xs text-slate-500 mt-0.5">Détails de la tâche, contexte et activité.</p>
+  </div>
+  <button
+    type="button"
+    class="btn-icon"
+    aria-label="Fermer la boîte de dialogue"
+    (click)="close()"
+  >
+    <span class="material-symbols-outlined text-[18px]">close</span>
   </button>
-</h2>
+</div>
 
-<mat-dialog-content>
-  <p class="mb-4 text-sm text-slate-500">Détails de la tâche et commentaires.</p>
-
-  <div class="flex flex-wrap items-center gap-2">
+<!-- Modal Body -->
+<div class="overflow-y-auto max-h-[70vh] p-6 space-y-5">
+  <!-- Badges and Assignee -->
+  <div class="flex flex-wrap items-center gap-2.5">
     <app-status-badge [value]="task.status" kind="task" />
     <app-status-badge [value]="task.priority" kind="priority" />
-    <mat-chip-set>
-      <mat-basic-chip>
-        <span
-          class="mr-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700"
-        >
-          {{ userName(task.assignedToId) | initials }}
-        </span>
-        {{ userName(task.assignedToId) }}
-      </mat-basic-chip>
-    </mat-chip-set>
+
+    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium border border-slate-300 bg-slate-50 text-slate-800">
+      <span class="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-white text-[8px] font-bold">
+        {{ userName(task.assignedToId) | initials }}
+      </span>
+      {{ userName(task.assignedToId) }}
+    </span>
   </div>
 
-  <p class="mt-4 text-sm text-slate-600">{{ task.description || 'Aucune description.' }}</p>
+  <!-- Description -->
+  @if (task.description) {
+    <div class="rounded border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-slate-700 leading-relaxed">
+      {{ task.description }}
+    </div>
+  }
 
-  <div class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-xs">
+  <!-- Metadata Grid -->
+  <div class="grid grid-cols-2 gap-3 border-t border-b border-slate-100 py-3 text-xs">
     <div>
-      <p class="flex items-center gap-1 font-semibold uppercase tracking-wide text-slate-400">
-        <mat-icon class="!h-4 !w-4 !text-[16px]">calendar_today</mat-icon>
+      <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+        <span class="material-symbols-outlined text-[13px]">calendar_today</span>
         Échéance
-      </p>
-      <p class="mt-1 text-slate-700">{{ dueDateLabel() }}</p>
+      </span>
+      <span class="mt-0.5 block font-medium text-slate-900 tabular-nums">{{ dueDateLabel() }}</span>
     </div>
     <div>
-      <p class="flex items-center gap-1 font-semibold uppercase tracking-wide text-slate-400">
-        <mat-icon class="!h-4 !w-4 !text-[16px]">assignment</mat-icon>
-        Sprint backlog
-      </p>
-      <p class="mt-1 text-slate-700">{{ sprintItemLabel() }}</p>
+      <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+        <span class="material-symbols-outlined text-[13px]">assignment</span>
+        Sprint Backlog
+      </span>
+      <span class="mt-0.5 block font-medium text-slate-900 truncate">{{ sprintItemLabel() }}</span>
     </div>
   </div>
 
-  <mat-divider class="!my-5" />
-
-  <div>
-    <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-800">
-      <mat-icon
-        class="text-slate-500"
-        [matBadge]="commentsForTask().length"
-        matBadgeColor="accent"
-        matBadgeSize="small"
-        [matBadgeHidden]="!commentsForTask().length"
-      >
-        comment
-      </mat-icon>
-      Commentaires
+  <!-- Comments Section -->
+  <div class="space-y-3">
+    <h3 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900">
+      <span class="material-symbols-outlined text-[16px] text-slate-500">comment</span>
+      Commentaires ({{ commentsForTask().length }})
     </h3>
 
-    <div class="mt-3 space-y-3">
+    <!-- Comments List -->
+    <div class="space-y-2.5">
       @for (comment of commentsForTask(); track comment.id) {
-        <div class="rounded-xl border border-slate-200 px-4 py-3">
-          <div class="flex items-center justify-between text-xs text-slate-500">
-            <span class="flex items-center gap-2 font-semibold text-slate-700">
-              <span
-                class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-600"
-              >
+        <div class="rounded border border-slate-200 bg-white p-3.5">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+            <span class="flex items-center gap-1.5 font-semibold text-slate-800">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-slate-700 text-[9px] font-bold">
                 {{ userName(comment.authorId) | initials }}
               </span>
               {{ userName(comment.authorId) }}
@@ -73,59 +77,78 @@
             @if (canDeleteComment(comment)) {
               <button
                 type="button"
-                mat-icon-button
-                color="warn"
-                matTooltip="Supprimer le commentaire"
+                class="btn-icon-danger w-6 h-6 min-w-6"
                 (click)="removeComment(comment)"
+                title="Supprimer ce commentaire"
+                aria-label="Supprimer ce commentaire"
               >
-                <mat-icon>delete</mat-icon>
+                <span class="material-symbols-outlined text-[14px]">delete</span>
               </button>
             }
           </div>
-          <p class="mt-1 text-sm text-slate-700">{{ comment.content }}</p>
+          <p class="text-xs text-slate-700 leading-relaxed">{{ comment.content }}</p>
         </div>
       } @empty {
-        <p class="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500">
-          Aucun commentaire pour cette tâche.
+        <p class="rounded border border-dashed border-slate-200 py-6 text-center text-xs text-slate-500">
+          Aucun commentaire sur cette tâche.
         </p>
       }
     </div>
 
-    <div class="mt-3 flex items-start gap-2">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
-        <mat-label>Ajouter un commentaire</mat-label>
-        <input
-          matInput
-          [formControl]="commentControl"
-          placeholder="Votre commentaire..."
-          (keyup.enter)="addComment()"
-        />
-      </mat-form-field>
+    <!-- Add Comment Field -->
+    <div class="flex items-center gap-2 pt-1">
+      <input
+        type="text"
+        [formControl]="commentControl"
+        placeholder="Ajouter un commentaire..."
+        class="form-input text-xs"
+        (keyup.enter)="addComment()"
+      />
       <button
         type="button"
-        mat-flat-button
-        color="primary"
-        class="!h-14"
+        class="btn-primary btn-sm shrink-0"
         [disabled]="!commentControl.value.trim()"
         (click)="addComment()"
       >
-        <mat-icon>send</mat-icon>
+        <span class="material-symbols-outlined text-[16px]">send</span>
+        Publier
       </button>
     </div>
   </div>
-</mat-dialog-content>
+</div>
 
-<mat-dialog-actions align="end">
-  @if (canDeleteTask()) {
-    <button type="button" mat-stroked-button color="warn" (click)="removeTask()">
-      <mat-icon>delete</mat-icon>
-      Supprimer
+<!-- Modal Footer Actions -->
+<div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-4">
+  <div>
+    @if (canDeleteTask()) {
+      <button
+        type="button"
+        class="btn-danger btn-sm"
+        (click)="removeTask()"
+      >
+        <span class="material-symbols-outlined text-[16px]">delete</span>
+        Supprimer la tâche
+      </button>
+    }
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button
+      type="button"
+      class="btn-secondary btn-sm"
+      (click)="close()"
+    >
+      Fermer
     </button>
-  }
-  @if (canEditTask()) {
-    <button type="button" mat-flat-button color="primary" (click)="edit()">
-      <mat-icon>edit</mat-icon>
-      Modifier
-    </button>
-  }
-</mat-dialog-actions>
+    @if (canEditTask()) {
+      <button
+        type="button"
+        class="btn-primary btn-sm"
+        (click)="edit()"
+      >
+        <span class="material-symbols-outlined text-[16px]">edit</span>
+        Modifier
+      </button>
+    }
+  </div>
+</div>

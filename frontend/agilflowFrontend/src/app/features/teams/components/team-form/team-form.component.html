@@ -1,53 +1,95 @@
-<h2 mat-dialog-title>{{ team ? 'Modifier l’équipe' : 'Nouvelle équipe' }}</h2>
-
-<mat-dialog-content>
-  <p class="mb-5 text-sm text-slate-500">
-    {{ team ? 'Mettez à jour les informations de l’équipe.' : 'Créez une équipe et rattachez-la à une organisation.' }}
-  </p>
-
-  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-    <mat-form-field appearance="outline">
-      <mat-label>Nom de l'équipe</mat-label>
-      <input matInput formControlName="name" placeholder="Équipe Développement Backend" />
-      @if (form.controls.name.touched && form.controls.name.invalid) {
-        <mat-error>Le nom de l'équipe est requis.</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Description</mat-label>
-      <textarea
-        matInput
-        formControlName="description"
-        rows="3"
-        placeholder="Rôle et périmètre de l'équipe..."
-      ></textarea>
-    </mat-form-field>
-
-    @if (!team) {
-      <mat-form-field appearance="outline">
-        <mat-label>Organisation</mat-label>
-        <mat-select formControlName="organizationId">
-          @for (organization of organizations; track organization.id) {
-            <mat-option [value]="organization.id">{{ organization.name }}</mat-option>
-          }
-        </mat-select>
-        @if (form.controls.organizationId.touched && form.controls.organizationId.invalid) {
-          <mat-error>L'organisation est requise.</mat-error>
-        }
-      </mat-form-field>
-    }
-  </form>
-</mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
-  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
-    @if (saving) {
-      <mat-spinner diameter="18" />
-    } @else {
-      <mat-icon>save</mat-icon>
-    }
-    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+<!-- Modal Header -->
+<div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div>
+    <h2 class="text-base font-bold text-slate-900 tracking-tight">
+      {{ team ? 'Modifier l’équipe' : 'Nouvelle équipe' }}
+    </h2>
+    <p class="text-xs text-slate-500 mt-0.5">
+      {{ team ? 'Mettez à jour les informations de l’équipe.' : 'Créez une équipe et rattachez-la à une organisation.' }}
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn-icon"
+    aria-label="Fermer la boîte de dialogue"
+    (click)="dialogRef.close(false)"
+  >
+    <span class="material-symbols-outlined text-[18px]">close</span>
   </button>
-</mat-dialog-actions>
+</div>
+
+<!-- Modal Body -->
+<form [formGroup]="form" (ngSubmit)="submit()" class="overflow-y-auto max-h-[70vh] p-6 space-y-4">
+  <div>
+    <label for="team-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+      Nom de l'équipe *
+    </label>
+    <input
+      id="team-name"
+      type="text"
+      formControlName="name"
+      placeholder="Équipe Développement Backend"
+      class="form-input"
+      [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid"
+    />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p class="mt-1 text-xs text-red-600 font-medium">Le nom de l'équipe est requis.</p>
+    }
+  </div>
+
+  <div>
+    <label for="team-desc" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+      Description
+    </label>
+    <textarea
+      id="team-desc"
+      formControlName="description"
+      rows="3"
+      placeholder="Rôle et périmètre d'action de l'équipe..."
+      class="form-textarea"
+    ></textarea>
+  </div>
+
+  @if (!team && !isOrgScoped) {
+    <div>
+      <label for="team-org" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Organisation *
+      </label>
+      <select
+        id="team-org"
+        formControlName="organizationId"
+        class="form-select"
+        [class.is-invalid]="form.controls.organizationId.touched && form.controls.organizationId.invalid"
+      >
+        @for (organization of organizations; track organization.id) {
+          <option [value]="organization.id">{{ organization.name }}</option>
+        }
+      </select>
+    </div>
+  }
+</form>
+
+<!-- Modal Footer Actions -->
+<div class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+  <button
+    type="button"
+    class="btn-secondary"
+    (click)="dialogRef.close(false)"
+  >
+    Annuler
+  </button>
+  <button
+    type="button"
+    class="btn-primary"
+    [disabled]="saving"
+    (click)="submit()"
+  >
+    @if (saving) {
+      <span class="material-symbols-outlined spin-icon text-[18px]">progress_activity</span>
+      <span>Enregistrement…</span>
+    } @else {
+      <span class="material-symbols-outlined text-[18px]">save</span>
+      <span>Enregistrer</span>
+    }
+  </button>
+</div>

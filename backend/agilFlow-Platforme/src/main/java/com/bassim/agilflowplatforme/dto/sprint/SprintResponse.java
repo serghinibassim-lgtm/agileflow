@@ -14,6 +14,8 @@ public record SprintResponse(
         LocalDate endDate,
         SprintStatus status,
         UUID projectId,
+        UUID teamId,
+        String teamName,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {}

@@ -2,6 +2,7 @@ package com.bassim.agilflowplatforme.services;
 
 
 
+import com.bassim.agilflowplatforme.entities.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -14,17 +15,20 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class JwtService {
 
     private final JwtEncoder jwtEncoder;
+    private final UserService userService;
 
     @Value("${app.jwt.expiration}")
     private long expiration;
 
-    public JwtService(JwtEncoder jwtEncoder) {
+    public JwtService(JwtEncoder jwtEncoder, UserService userService) {
         this.jwtEncoder = jwtEncoder;
+        this.userService = userService;
     }
 
     public String generateToken(Authentication authentication) {
@@ -36,12 +40,22 @@ public class JwtService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        UUID organizationId = null;
+        User user = userService.LoadUserByEmail(authentication.getName());
+        if (user != null && user.getOrganization() != null) {
+            organizationId = user.getOrganization().getId();
+        }
+
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .subject(authentication.getName())
                 .issuedAt(now)
                 .expiresAt(now.plusMillis(expiration))
-                .claim("roles", roles)
-                .build();
+                .claim("roles", roles);
+        if (organizationId != null) {
+            builder.claim("organizationId", organizationId.toString());
+        }
+
+        JwtClaimsSet claims = builder.build();
 
         JwsHeader header = JwsHeader
                 .with(MacAlgorithm.HS256)

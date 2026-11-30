@@ -5,6 +5,7 @@ import com.bassim.agilflowplatforme.dto.comment.CreateCommentRequest;
 import com.bassim.agilflowplatforme.entities.Comment;
 import com.bassim.agilflowplatforme.entities.Task;
 import com.bassim.agilflowplatforme.entities.User;
+import com.bassim.agilflowplatforme.enums.RoleName;
 import com.bassim.agilflowplatforme.exception.ResourceNotFoundException;
 import com.bassim.agilflowplatforme.mappers.CommentMapper;
 import com.bassim.agilflowplatforme.repositories.CommentRepository;
@@ -23,15 +24,22 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final UserService userService;
 
-    public CommentService(CommentRepository commentRepository, TaskRepository taskRepository, UserRepository userRepository) {
+    public CommentService(CommentRepository commentRepository, TaskRepository taskRepository, UserRepository userRepository, UserService userService) {
         this.commentRepository = commentRepository;
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     public List<CommentResponse> findAll() {
+        User currentUser = userService.getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
         return commentRepository.findAll().stream()
+                .filter(c -> adminSys || (currentUser != null && currentUser.getOrganization() != null && (
+                        (c.getTask() != null && c.getTask().getSprintBacklogItem() != null && c.getTask().getSprintBacklogItem().getSprint() != null && c.getTask().getSprintBacklogItem().getSprint().getProject() != null && c.getTask().getSprintBacklogItem().getSprint().getProject().getOrganization() != null && currentUser.getOrganization().getId().equals(c.getTask().getSprintBacklogItem().getSprint().getProject().getOrganization().getId())) ||
+                        (c.getAuthor() != null && c.getAuthor().getOrganization() != null && currentUser.getOrganization().getId().equals(c.getAuthor().getOrganization().getId())))))
                 .map(CommentMapper::toResponse)
                 .toList();
     }

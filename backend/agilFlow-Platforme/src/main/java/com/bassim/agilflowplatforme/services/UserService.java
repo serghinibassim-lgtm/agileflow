@@ -12,6 +12,8 @@ import com.bassim.agilflowplatforme.mappers.UserMapper;
 import com.bassim.agilflowplatforme.repositories.OrganizationRepository;
 import com.bassim.agilflowplatforme.repositories.RoleRepository;
 import com.bassim.agilflowplatforme.repositories.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -63,8 +65,19 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
+    public User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getName() == null) {
+            return null;
+        }
+        return userRepository.findByEmail(authentication.getName());
+    }
+
     public List<UserResponse> findAll() {
+        User currentUser = getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
         return userRepository.findAll().stream()
+                .filter(u -> adminSys || (currentUser != null && currentUser.getOrganization() != null && u.getOrganization() != null && currentUser.getOrganization().getId().equals(u.getOrganization().getId())))
                 .map(UserMapper::toResponse)
                 .toList();
     }
@@ -72,15 +85,26 @@ public class UserService {
     public UserResponse findById(String id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        User currentUser = getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
+        if (!adminSys && currentUser != null && currentUser.getOrganization() != null && user.getOrganization() != null && !currentUser.getOrganization().getId().equals(user.getOrganization().getId())) {
+            throw new ResourceNotFoundException("User not found with id: " + id);
+        }
         return UserMapper.toResponse(user);
     }
 
     public UserResponse create(CreateUserRequest request) {
         User user = UserMapper.toEntity(request);
         user.setPassword(passwordEncoder.encode(request.password()));
-        if (request.organizationId() != null) {
+        User currentUser = getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
+        if (!adminSys && currentUser != null && currentUser.getOrganization() != null) {
+            user.setOrganization(currentUser.getOrganization());
+        } else if (request.organizationId() != null) {
             Organization organization = organizationRepository.findById(request.organizationId()).orElse(null);
             user.setOrganization(organization);
+        } else if (currentUser != null && currentUser.getOrganization() != null) {
+            user.setOrganization(currentUser.getOrganization());
         } else {
             organizationRepository.findAll().stream().findFirst().ifPresent(user::setOrganization);
         }

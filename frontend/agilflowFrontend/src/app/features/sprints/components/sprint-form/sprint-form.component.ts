@@ -1,18 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../../core/services/toast.service';
 import { SPRINT_STATUS_LABELS, SprintStatus } from '../../../../shared/models/enums';
-import { parseIsoDate, toIsoDate } from '../../../../shared/utils/date.utils';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
+import { toIsoDate } from '../../../../shared/utils/date.utils';
 import { ProjectResponse } from '../../../projects/models/project.model';
 import { ProjectService } from '../../../projects/services/project.service';
+import { TeamResponse } from '../../../teams/models/team.model';
+import { TeamService } from '../../../teams/services/team.service';
 import { SprintResponse } from '../../models/sprint.model';
 import { SprintService } from '../../services/sprint.service';
 
@@ -23,38 +18,31 @@ export interface SprintFormDialogData {
 @Component({
   selector: 'app-sprint-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatDatepickerModule,
-    MatProgressSpinnerModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './sprint-form.component.html',
 })
 export class SprintFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly sprintService = inject(SprintService);
   private readonly projectService = inject(ProjectService);
+  private readonly teamService = inject(TeamService);
   private readonly toast = inject(ToastService);
-  readonly data = inject<SprintFormDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<SprintFormComponent, boolean>);
+  readonly data = inject<SprintFormDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<SprintFormComponent, boolean>);
 
   projects: ProjectResponse[] = [];
+  teams: TeamResponse[] = [];
   saving = false;
   readonly statuses = Object.values(SprintStatus);
 
   readonly form = this.fb.group({
     name: ['', [Validators.required]],
     goal: [''],
-    startDate: [new Date() as Date | null, [Validators.required]],
-    endDate: [new Date() as Date | null, [Validators.required]],
+    startDate: [toIsoDate(new Date()) ?? '', [Validators.required]],
+    endDate: ['', [Validators.required]],
     status: [SprintStatus.PLANNED, [Validators.required]],
     projectId: ['', [Validators.required]],
+    teamId: [''],
   });
 
   constructor() {
@@ -63,6 +51,9 @@ export class SprintFormComponent {
       if (!this.data.sprint) {
         this.form.patchValue({ projectId: projects[0]?.id ?? '' });
       }
+    });
+    this.teamService.findAll().subscribe((teams) => {
+      this.teams = teams;
     });
     this.load();
   }
@@ -84,6 +75,7 @@ export class SprintFormComponent {
     const value = this.form.getRawValue();
     const startDate = toIsoDate(value.startDate);
     const endDate = toIsoDate(value.endDate);
+
     if (!startDate || !endDate) {
       return;
     }
@@ -95,11 +87,15 @@ export class SprintFormComponent {
       startDate,
       endDate,
       status: value.status ?? SprintStatus.PLANNED,
+      teamId: value.teamId || null,
     };
 
     const request$ = this.sprint
       ? this.sprintService.update(this.sprint.id, request)
-      : this.sprintService.create({ ...request, projectId: value.projectId ?? '' });
+      : this.sprintService.create({
+          ...request,
+          projectId: value.projectId ?? '',
+        });
 
     request$.subscribe({
       next: () => {
@@ -116,20 +112,22 @@ export class SprintFormComponent {
       this.form.patchValue({
         name: this.sprint.name,
         goal: this.sprint.goal ?? '',
-        startDate: parseIsoDate(this.sprint.startDate),
-        endDate: parseIsoDate(this.sprint.endDate),
+        startDate: toIsoDate(this.sprint.startDate) ?? '',
+        endDate: toIsoDate(this.sprint.endDate) ?? '',
         status: this.sprint.status,
-        projectId: this.sprint.projectId ?? '',
+        projectId: this.sprint.projectId,
+        teamId: this.sprint.teamId ?? '',
       });
     } else {
-      const today = new Date();
+      const start = new Date();
       const end = new Date();
-      end.setDate(today.getDate() + 14);
+      end.setDate(end.getDate() + 14);
+
       this.form.reset({
-        name: 'Sprint 1',
+        name: '',
         goal: '',
-        startDate: today,
-        endDate: end,
+        startDate: toIsoDate(start) ?? '',
+        endDate: toIsoDate(end) ?? '',
         status: SprintStatus.PLANNED,
         projectId: this.projects[0]?.id ?? '',
       });

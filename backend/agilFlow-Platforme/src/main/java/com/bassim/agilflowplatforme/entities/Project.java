@@ -5,8 +5,13 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.bassim.agilflowplatforme.entities.Team;
+import com.bassim.agilflowplatforme.entities.User;
 
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -49,4 +54,17 @@ public class Project {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private Organization organization;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn
+    private User productOwner;
+
+    @ManyToMany
+    @JoinTable(name = "project_teams",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "team_id"))
+    private List<Team> teams = new ArrayList<>();
+
+    @Column
+    private Boolean archived = false;
 }

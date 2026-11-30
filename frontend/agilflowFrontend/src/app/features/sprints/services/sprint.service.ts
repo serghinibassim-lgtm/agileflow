@@ -2,10 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { ActivityHistoryResponse } from '../../projects/components/project-history-dialog/project-history-dialog.component';
 import {
   AddSprintBacklogItemRequest,
   CreateSprintRequest,
   SprintBacklogItemResponse,
+  SprintReportResponse,
   SprintResponse,
   UpdateSprintRequest,
 } from '../models/sprint.model';
@@ -34,6 +36,14 @@ export class SprintService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getHistory(id: string): Observable<ActivityHistoryResponse[]> {
+    return this.http.get<ActivityHistoryResponse[]>(`${this.apiUrl}/${id}/history`);
+  }
+
+  getReport(id: string): Observable<SprintReportResponse> {
+    return this.http.get<SprintReportResponse>(`${this.apiUrl}/${id}/report`);
   }
 
   findSprintBacklogItems(): Observable<SprintBacklogItemResponse[]> {

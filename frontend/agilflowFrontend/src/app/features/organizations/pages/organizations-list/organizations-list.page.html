@@ -1,7 +1,7 @@
 <div class="space-y-6">
-  <app-page-header title="Organisations" subtitle="Gérez les organisations de la plateforme.">
-    <button type="button" mat-flat-button color="primary" (click)="openCreate()">
-      <mat-icon>add</mat-icon>
+  <app-page-header title="Organisations" subtitle="Gérez les organisations clientes de la plateforme.">
+    <button type="button" class="btn-primary" (click)="openCreate()">
+      <span class="material-symbols-outlined text-[18px]">add_business</span>
       Nouvelle organisation
     </button>
   </app-page-header>
@@ -9,74 +9,76 @@
   @if (organizations().length) {
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       @for (organization of organizations(); track organization.id) {
-        <mat-card appearance="outlined" class="transition hover:-translate-y-0.5 hover:shadow-md">
-          <mat-card-content class="!p-5">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-                <mat-icon>business</mat-icon>
+        <div class="rounded-lg border border-slate-200 bg-white p-5 flex flex-col justify-between hover:border-slate-300 transition-colors">
+          <div>
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="flex h-8 w-8 items-center justify-center rounded border border-slate-200 bg-slate-50 text-slate-700">
+                  <span class="material-symbols-outlined text-[18px]">business</span>
+                </div>
+                <h2 class="text-base font-bold text-slate-900 tracking-tight">{{ organization.name }}</h2>
               </div>
-              <button
-                type="button"
-                mat-icon-button
-                matTooltip="Actions"
-                [matMenuTriggerFor]="organizationMenu"
-              >
-                <mat-icon>more_vert</mat-icon>
-              </button>
-              <mat-menu #organizationMenu="matMenu">
-                <button type="button" mat-menu-item (click)="openEdit(organization)">
-                  <mat-icon>edit</mat-icon>
-                  <span>Modifier</span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="btn-icon"
+                  title="Modifier l'organisation"
+                  aria-label="Modifier l'organisation"
+                  (click)="openEdit(organization)"
+                >
+                  <span class="material-symbols-outlined text-[16px]">edit</span>
                 </button>
-                <button type="button" mat-menu-item (click)="remove(organization)">
-                  <mat-icon color="warn">delete</mat-icon>
-                  <span>Supprimer</span>
+                <button
+                  type="button"
+                  class="btn-icon-danger"
+                  title="Supprimer l'organisation"
+                  aria-label="Supprimer l'organisation"
+                  (click)="remove(organization)"
+                >
+                  <span class="material-symbols-outlined text-[16px]">delete</span>
                 </button>
-              </mat-menu>
+              </div>
             </div>
 
-            <h2 class="mt-4 text-base font-semibold text-slate-900">{{ organization.name }}</h2>
-            <p class="mt-1 line-clamp-2 min-h-10 text-sm text-slate-500">
-              {{ organization.description || 'Aucune description.' }}
+            <p class="mt-3 text-xs text-slate-600 line-clamp-2 min-h-8">
+              {{ organization.description || 'Aucune description fournie.' }}
             </p>
 
-            <mat-divider class="!my-4" />
-
-            <dl class="space-y-2 text-xs text-slate-600">
-              <div class="flex items-center justify-between gap-3">
-                <dt class="flex items-center gap-1.5 text-slate-400">
-                  <mat-icon class="!h-4 !w-4 !text-[16px]">mail</mat-icon>
+            <dl class="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs">
+              <div class="flex items-center justify-between text-slate-600">
+                <dt class="flex items-center gap-1.5 text-slate-500 font-medium">
+                  <span class="material-symbols-outlined text-[14px]">mail</span>
                   Email
                 </dt>
-                <dd class="truncate">{{ organization.email || '—' }}</dd>
+                <dd class="truncate max-w-44 text-slate-900 font-medium">{{ organization.email || '—' }}</dd>
               </div>
-              <div class="flex items-center justify-between gap-3">
-                <dt class="flex items-center gap-1.5 text-slate-400">
-                  <mat-icon class="!h-4 !w-4 !text-[16px]">phone</mat-icon>
+              <div class="flex items-center justify-between text-slate-600">
+                <dt class="flex items-center gap-1.5 text-slate-500 font-medium">
+                  <span class="material-symbols-outlined text-[14px]">phone</span>
                   Téléphone
                 </dt>
-                <dd>{{ organization.phone || '—' }}</dd>
+                <dd class="text-slate-900 font-medium tabular-nums">{{ organization.phone || '—' }}</dd>
               </div>
-              <div class="flex items-center justify-between gap-3">
-                <dt class="flex items-center gap-1.5 text-slate-400">
-                  <mat-icon class="!h-4 !w-4 !text-[16px]">place</mat-icon>
+              <div class="flex items-center justify-between text-slate-600">
+                <dt class="flex items-center gap-1.5 text-slate-500 font-medium">
+                  <span class="material-symbols-outlined text-[14px]">place</span>
                   Adresse
                 </dt>
-                <dd class="truncate text-right">{{ organization.address || '—' }}</dd>
+                <dd class="truncate max-w-44 text-right text-slate-900 font-medium">{{ organization.address || '—' }}</dd>
               </div>
             </dl>
-          </mat-card-content>
-        </mat-card>
+          </div>
+        </div>
       }
     </div>
   } @else {
     <app-empty-state
       icon="business"
       title="Aucune organisation"
-      message="Créez une organisation pour regrouper vos projets et vos équipes."
+      message="Créez votre première organisation ou inscrivez une entreprise."
     >
-      <button type="button" mat-flat-button color="primary" (click)="openCreate()">
-        <mat-icon>add</mat-icon>
+      <button type="button" class="btn-primary" (click)="openCreate()">
+        <span class="material-symbols-outlined text-[18px]">add_business</span>
         Créer une organisation
       </button>
     </app-empty-state>

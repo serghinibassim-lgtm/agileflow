@@ -1,13 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
@@ -16,7 +7,9 @@ import { AuthService } from '../../../auth/services/auth.service';
 import { RoleName } from '../../../../shared/models/enums';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { DialogService } from '../../../../shared/services/dialog.service';
 import { formatDate } from '../../../../shared/utils/date.utils';
+import { ProjectHistoryDialogComponent, ProjectHistoryDialogData } from '../../../projects/components/project-history-dialog/project-history-dialog.component';
 import { ProjectResponse } from '../../../projects/models/project.model';
 import { ProjectService } from '../../../projects/services/project.service';
 import {
@@ -27,6 +20,10 @@ import {
   SprintBacklogDialogComponent,
   SprintBacklogDialogData,
 } from '../../components/sprint-backlog-dialog/sprint-backlog-dialog.component';
+import {
+  SprintReportDialogComponent,
+  SprintReportDialogData,
+} from '../../components/sprint-report-dialog/sprint-report-dialog.component';
 import { SprintBacklogItemResponse, SprintResponse } from '../../models/sprint.model';
 import { SprintService } from '../../services/sprint.service';
 
@@ -37,14 +34,6 @@ import { SprintService } from '../../services/sprint.service';
     PageHeaderComponent,
     EmptyStateComponent,
     StatusBadgeComponent,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    MatBadgeModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatTooltipModule,
   ],
   templateUrl: './sprints-list.page.html',
 })
@@ -53,7 +42,7 @@ export class SprintsListPage {
   private readonly projectService = inject(ProjectService);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(DialogService);
   private readonly confirm = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
@@ -119,9 +108,7 @@ export class SprintsListPage {
         SprintBacklogDialogComponent,
         {
           data: { sprint },
-          width: '680px',
-          maxWidth: '95vw',
-          autoFocus: 'first-tabbable',
+          width: '640px',
         },
       )
       .afterClosed()
@@ -130,6 +117,30 @@ export class SprintsListPage {
           this.load();
         }
       });
+  }
+
+  viewHistory(sprint: SprintResponse): void {
+    this.sprintService.getHistory(sprint.id).subscribe((items) => {
+      this.dialog.open<ProjectHistoryDialogComponent, ProjectHistoryDialogData, void>(
+        ProjectHistoryDialogComponent,
+        {
+          data: { projectName: sprint.name, items },
+          width: '520px',
+        },
+      );
+    });
+  }
+
+  viewReport(sprint: SprintResponse): void {
+    this.sprintService.getReport(sprint.id).subscribe((report) => {
+      this.dialog.open<SprintReportDialogComponent, SprintReportDialogData, void>(
+        SprintReportDialogComponent,
+        {
+          data: { report },
+          width: '520px',
+        },
+      );
+    });
   }
 
   remove(sprint: SprintResponse): void {
@@ -150,9 +161,7 @@ export class SprintsListPage {
     this.dialog
       .open<SprintFormComponent, SprintFormDialogData, boolean>(SprintFormComponent, {
         data: { sprint },
-        width: '680px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '640px',
       })
       .afterClosed()
       .subscribe((saved) => {

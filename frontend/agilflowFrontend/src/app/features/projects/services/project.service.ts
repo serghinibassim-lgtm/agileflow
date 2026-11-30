@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { ActivityHistoryResponse } from '../components/project-history-dialog/project-history-dialog.component';
 import {
   CreateProjectRequest,
   ProjectResponse,
@@ -31,5 +32,9 @@ export class ProjectService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getHistory(id: string): Observable<ActivityHistoryResponse[]> {
+    return this.http.get<ActivityHistoryResponse[]>(`${this.apiUrl}/${id}/history`);
   }
 }

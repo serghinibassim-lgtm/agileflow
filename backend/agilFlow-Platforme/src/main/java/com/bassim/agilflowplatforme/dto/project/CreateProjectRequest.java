@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 public record CreateProjectRequest(
@@ -13,5 +14,7 @@ public record CreateProjectRequest(
         @NotNull LocalDate startDate,
         LocalDate endDate,
         @NotNull ProjectStatus status,
-        @NotNull UUID organizationId
+        @NotNull UUID organizationId,
+        String productOwnerId,
+        List<UUID> teamIds
 ) {}

@@ -1,12 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../../core/services/toast.service';
 import {
   BACKLOG_ITEM_STATUS_LABELS,
@@ -14,6 +7,7 @@ import {
   BacklogItemStatus,
   BacklogItemType,
 } from '../../../../shared/models/enums';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
 import { ProjectResponse } from '../../../projects/models/project.model';
 import { ProjectService } from '../../../projects/services/project.service';
 import { BacklogItemResponse } from '../../models/backlog.model';
@@ -26,16 +20,7 @@ export interface BacklogFormDialogData {
 @Component({
   selector: 'app-backlog-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './backlog-form.component.html',
 })
 export class BacklogFormComponent {
@@ -43,8 +28,8 @@ export class BacklogFormComponent {
   private readonly backlogService = inject(BacklogService);
   private readonly projectService = inject(ProjectService);
   private readonly toast = inject(ToastService);
-  readonly data = inject<BacklogFormDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<BacklogFormComponent, boolean>);
+  readonly data = inject<BacklogFormDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<BacklogFormComponent, boolean>);
 
   projects: ProjectResponse[] = [];
   saving = false;
@@ -56,8 +41,8 @@ export class BacklogFormComponent {
     description: [''],
     type: [BacklogItemType.USER_STORY, [Validators.required]],
     status: [BacklogItemStatus.NEW, [Validators.required]],
-    priority: [1 as number | null],
-    storyPoints: [0 as number | null],
+    priority: [1],
+    storyPoints: [null as number | null],
     projectId: ['', [Validators.required]],
   });
 
@@ -90,24 +75,28 @@ export class BacklogFormComponent {
     }
 
     const value = this.form.getRawValue();
+    this.saving = true;
+
     const request = {
       title: value.title ?? '',
       description: value.description || null,
       type: value.type ?? BacklogItemType.USER_STORY,
       status: value.status ?? BacklogItemStatus.NEW,
-      priority: value.priority === null ? null : Number(value.priority),
-      storyPoints: value.storyPoints === null ? null : Number(value.storyPoints),
+      priority: value.priority ? Number(value.priority) : null,
+      storyPoints: value.storyPoints ? Number(value.storyPoints) : null,
     };
 
-    this.saving = true;
     const request$ = this.item
       ? this.backlogService.update(this.item.id, request)
-      : this.backlogService.create({ ...request, projectId: value.projectId ?? '' });
+      : this.backlogService.create({
+          ...request,
+          projectId: value.projectId ?? '',
+        });
 
     request$.subscribe({
       next: () => {
         this.saving = false;
-        this.toast.success(this.item ? 'Élément mis à jour.' : 'Élément ajouté au backlog.');
+        this.toast.success(this.item ? 'Élément mis à jour.' : 'Élément créé.');
         this.dialogRef.close(true);
       },
       error: () => (this.saving = false),
@@ -122,8 +111,8 @@ export class BacklogFormComponent {
         type: this.item.type,
         status: this.item.status,
         priority: this.item.priority ?? 1,
-        storyPoints: this.item.storyPoints ?? 0,
-        projectId: this.item.projectId ?? '',
+        storyPoints: this.item.storyPoints,
+        projectId: this.item.projectId,
       });
     } else {
       this.form.reset({
@@ -132,7 +121,7 @@ export class BacklogFormComponent {
         type: BacklogItemType.USER_STORY,
         status: BacklogItemStatus.NEW,
         priority: 1,
-        storyPoints: 0,
+        storyPoints: null,
         projectId: this.projects[0]?.id ?? '',
       });
     }

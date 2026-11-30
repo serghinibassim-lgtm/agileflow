@@ -7,6 +7,7 @@ import {
   CreateTeamRequest,
   TeamMemberResponse,
   TeamResponse,
+  UpdateTeamMemberRequest,
   UpdateTeamRequest,
 } from '../models/team.model';
 
@@ -46,5 +47,9 @@ export class TeamService {
 
   removeMember(id: string): Observable<void> {
     return this.http.delete<void>(`${this.membersUrl}/${id}`);
+  }
+
+  updateMember(id: string, request: UpdateTeamMemberRequest): Observable<TeamMemberResponse> {
+    return this.http.put<TeamMemberResponse>(`${this.membersUrl}/${id}`, request);
   }
 }

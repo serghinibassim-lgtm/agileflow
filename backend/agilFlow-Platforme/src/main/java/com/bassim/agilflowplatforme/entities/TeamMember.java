@@ -26,6 +26,9 @@ public class TeamMember {
     @JoinColumn(nullable = false)
     private Team team;
 
+    @Column(length = 100)
+    private String responsibility;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime joinedAt;

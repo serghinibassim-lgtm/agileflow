@@ -1,17 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { RoleName } from '../../../../shared/models/enums';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
 import { BacklogItemResponse } from '../../../backlog/models/backlog.model';
 import { BacklogService } from '../../../backlog/services/backlog.service';
 import { SprintBacklogItemResponse, SprintResponse } from '../../models/sprint.model';
@@ -24,18 +16,7 @@ export interface SprintBacklogDialogData {
 @Component({
   selector: 'app-sprint-backlog-dialog',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatListModule,
-    MatDividerModule,
-    MatTooltipModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './sprint-backlog-dialog.component.html',
 })
 export class SprintBacklogDialogComponent {
@@ -43,8 +24,8 @@ export class SprintBacklogDialogComponent {
   private readonly backlogService = inject(BacklogService);
   private readonly toast = inject(ToastService);
   readonly auth = inject(AuthService);
-  readonly data = inject<SprintBacklogDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<SprintBacklogDialogComponent, boolean>);
+  readonly data = inject<SprintBacklogDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<SprintBacklogDialogComponent, boolean>);
 
   readonly canManageSprintBacklog = computed(() =>
     this.auth.hasAnyRole([
@@ -55,7 +36,7 @@ export class SprintBacklogDialogComponent {
     ]),
   );
 
-  readonly sprintItems = signal<SprintBacklogItemResponse[]>([]);
+  readonly items = signal<SprintBacklogItemResponse[]>([]);
   readonly backlogItems = signal<BacklogItemResponse[]>([]);
   readonly backlogItemControl = new FormControl('', { nonNullable: true });
   readonly pointsControl = new FormControl(1, {
@@ -66,12 +47,14 @@ export class SprintBacklogDialogComponent {
   changed = false;
 
   readonly currentSprintItems = computed(() =>
-    this.sprintItems().filter((item) => item.sprintId === this.data.sprint.id),
+    this.items().filter((item) => item.sprintId === this.data.sprint.id),
   );
 
   readonly availableBacklogItems = computed(() => {
-    const existing = new Set(this.currentSprintItems().map((item) => item.backlogItemId));
-    return this.backlogItems().filter((item) => !existing.has(item.id));
+    const assignedIds = new Set(this.currentSprintItems().map((item) => item.backlogItemId));
+    return this.backlogItems().filter(
+      (item) => item.projectId === this.data.sprint.projectId && !assignedIds.has(item.id),
+    );
   });
 
   constructor() {
@@ -79,22 +62,32 @@ export class SprintBacklogDialogComponent {
     this.load();
   }
 
+  backlogTitle(backlogItemId: string | null | undefined): string {
+    if (!backlogItemId) {
+      return 'Élément';
+    }
+    const item = this.backlogItems().find((entry) => entry.id === backlogItemId);
+    return item ? item.title : `Élément ${backlogItemId.slice(0, 8)}`;
+  }
+
   addItem(): void {
-    if (!this.backlogItemControl.value || this.pointsControl.invalid) {
+    const backlogItemId = this.backlogItemControl.value;
+    if (!backlogItemId || this.pointsControl.invalid) {
       return;
     }
+
     this.sprintService
       .addSprintBacklogItem({
         sprintId: this.data.sprint.id,
-        backlogItemId: this.backlogItemControl.value,
-        plannedStoryPoints: Number(this.pointsControl.value),
-        notes: this.notesControl.value || null,
+        backlogItemId,
+        plannedStoryPoints: Number(this.pointsControl.value) || 1,
+        notes: this.notesControl.value.trim() || null,
       })
       .subscribe(() => {
-        this.toast.success('Élément ajouté au sprint.');
+        this.toast.success('Élément ajouté au sprint backlog.');
         this.backlogItemControl.reset();
-        this.pointsControl.setValue(1);
         this.notesControl.reset();
+        this.pointsControl.setValue(1);
         this.changed = true;
         this.load();
       });
@@ -108,15 +101,11 @@ export class SprintBacklogDialogComponent {
     });
   }
 
-  backlogTitle(backlogItemId: string | null): string {
-    return this.backlogItems().find((item) => item.id === backlogItemId)?.title ?? 'Élément supprimé';
-  }
-
   close(): void {
     this.dialogRef.close(this.changed);
   }
 
   private load(): void {
-    this.sprintService.findSprintBacklogItems().subscribe((items) => this.sprintItems.set(items));
+    this.sprintService.findSprintBacklogItems().subscribe((items) => this.items.set(items));
   }
 }

@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import com.bassim.agilflowplatforme.entities.Project;
 import java.util.UUID;
 
 @Entity
@@ -38,4 +39,8 @@ public class Team {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private Organization organization;
+
+    @ManyToMany(mappedBy = "teams")
+    private java.util.List<Project> projects = new java.util.ArrayList<>();
+
 }

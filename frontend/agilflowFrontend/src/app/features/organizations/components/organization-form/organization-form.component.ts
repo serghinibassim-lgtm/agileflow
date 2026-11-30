@@ -1,12 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ToastService } from '../../../../core/services/toast.service';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
 import { OrganizationResponse } from '../../models/organization.model';
 import { OrganizationService } from '../../services/organization.service';
 
@@ -17,23 +12,15 @@ export interface OrganizationFormDialogData {
 @Component({
   selector: 'app-organization-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './organization-form.component.html',
 })
 export class OrganizationFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly organizationService = inject(OrganizationService);
   private readonly toast = inject(ToastService);
-  readonly data = inject<OrganizationFormDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<OrganizationFormComponent, boolean>);
+  readonly data = inject<OrganizationFormDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<OrganizationFormComponent, boolean>);
 
   saving = false;
 
@@ -60,6 +47,8 @@ export class OrganizationFormComponent {
     }
 
     const value = this.form.getRawValue();
+    this.saving = true;
+
     const request = {
       name: value.name ?? '',
       description: value.description || null,
@@ -68,7 +57,6 @@ export class OrganizationFormComponent {
       address: value.address || null,
     };
 
-    this.saving = true;
     const request$ = this.organization
       ? this.organizationService.update(this.organization.id, request)
       : this.organizationService.create(request);
@@ -76,7 +64,9 @@ export class OrganizationFormComponent {
     request$.subscribe({
       next: () => {
         this.saving = false;
-        this.toast.success(this.organization ? 'Organisation mise à jour.' : 'Organisation créée.');
+        this.toast.success(
+          this.organization ? 'Organisation mise à jour.' : 'Organisation créée.',
+        );
         this.dialogRef.close(true);
       },
       error: () => (this.saving = false),
@@ -93,7 +83,13 @@ export class OrganizationFormComponent {
         address: this.organization.address ?? '',
       });
     } else {
-      this.form.reset({ name: '', description: '', email: '', phone: '', address: '' });
+      this.form.reset({
+        name: '',
+        description: '',
+        email: '',
+        phone: '',
+        address: '',
+      });
     }
   }
 }

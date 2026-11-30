@@ -1,30 +1,40 @@
-import { Injectable, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Injectable, signal } from '@angular/core';
 
 export type ToastType = 'success' | 'error' | 'info';
 
+export interface ToastItem {
+  id: number;
+  message: string;
+  type: ToastType;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-  private readonly snackBar = inject(MatSnackBar);
+  private counter = 0;
+  readonly toasts = signal<ToastItem[]>([]);
 
   success(message: string): void {
-    this.open(message, 'snack-success');
+    this.add(message, 'success');
   }
 
   error(message: string): void {
-    this.open(message, 'snack-error');
+    this.add(message, 'error');
   }
 
   info(message: string): void {
-    this.open(message, 'snack-info');
+    this.add(message, 'info');
   }
 
-  private open(message: string, panelClass: string): void {
-    this.snackBar.open(message, 'Fermer', {
-      duration: 4000,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: [panelClass],
-    });
+  dismiss(id: number): void {
+    this.toasts.update((items) => items.filter((item) => item.id !== id));
+  }
+
+  private add(message: string, type: ToastType): void {
+    const id = ++this.counter;
+    this.toasts.update((items) => [...items, { id, message, type }]);
+
+    setTimeout(() => {
+      this.dismiss(id);
+    }, 4000);
   }
 }

@@ -1,17 +1,10 @@
-import { NgClass } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../../core/services/toast.service';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { TASK_STATUS_LABELS, TaskStatus } from '../../../../shared/models/enums';
+import { DialogService } from '../../../../shared/services/dialog.service';
 import { formatDate } from '../../../../shared/utils/date.utils';
 import { UserResponse } from '../../../users/models/user.model';
 import { UserService } from '../../../users/services/user.service';
@@ -30,7 +23,6 @@ import { TaskService } from '../../services/task.service';
 interface BoardColumn {
   status: TaskStatus;
   label: string;
-  accent: string;
 }
 
 @Component({
@@ -40,13 +32,6 @@ interface BoardColumn {
     PageHeaderComponent,
     StatusBadgeComponent,
     InitialsPipe,
-    NgClass,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatBadgeModule,
-    MatTooltipModule,
   ],
   templateUrl: './tasks-board.page.html',
 })
@@ -54,7 +39,7 @@ export class TasksBoardPage {
   private readonly taskService = inject(TaskService);
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(DialogService);
 
   readonly tasks = signal<TaskResponse[]>([]);
   readonly comments = signal<CommentResponse[]>([]);
@@ -62,11 +47,11 @@ export class TasksBoardPage {
   private draggedTask: TaskResponse | null = null;
 
   readonly columns: BoardColumn[] = [
-    { status: TaskStatus.TODO, label: 'À faire', accent: 'border-t-slate-400' },
-    { status: TaskStatus.IN_PROGRESS, label: 'En cours', accent: 'border-t-sky-400' },
-    { status: TaskStatus.IN_REVIEW, label: 'En revue', accent: 'border-t-amber-400' },
-    { status: TaskStatus.DONE, label: 'Terminé', accent: 'border-t-emerald-400' },
-    { status: TaskStatus.BLOCKED, label: 'Bloqué', accent: 'border-t-rose-400' },
+    { status: TaskStatus.TODO, label: 'À faire' },
+    { status: TaskStatus.IN_PROGRESS, label: 'En cours' },
+    { status: TaskStatus.IN_REVIEW, label: 'En revue' },
+    { status: TaskStatus.DONE, label: 'Terminé' },
+    { status: TaskStatus.BLOCKED, label: 'Bloqué' },
   ];
 
   constructor() {
@@ -107,9 +92,7 @@ export class TasksBoardPage {
     this.dialog
       .open<TaskFormComponent, TaskFormDialogData, boolean>(TaskFormComponent, {
         data: { task: null, defaultStatus: status },
-        width: '680px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '640px',
       })
       .afterClosed()
       .subscribe((saved) => {
@@ -123,9 +106,7 @@ export class TasksBoardPage {
     this.dialog
       .open<TaskDetailDialogComponent, TaskDetailDialogData, TaskDetailAction>(TaskDetailDialogComponent, {
         data: { task },
-        width: '760px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '680px',
       })
       .afterClosed()
       .subscribe((action) => {
@@ -171,9 +152,7 @@ export class TasksBoardPage {
     this.dialog
       .open<TaskFormComponent, TaskFormDialogData, boolean>(TaskFormComponent, {
         data: { task, defaultStatus: task.status },
-        width: '680px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '640px',
       })
       .afterClosed()
       .subscribe((saved) => {

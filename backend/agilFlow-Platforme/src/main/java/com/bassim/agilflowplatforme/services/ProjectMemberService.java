@@ -6,6 +6,7 @@ import com.bassim.agilflowplatforme.entities.Project;
 import com.bassim.agilflowplatforme.entities.ProjectMember;
 import com.bassim.agilflowplatforme.entities.Role;
 import com.bassim.agilflowplatforme.entities.User;
+import com.bassim.agilflowplatforme.enums.RoleName;
 import com.bassim.agilflowplatforme.exception.ResourceNotFoundException;
 import com.bassim.agilflowplatforme.mappers.ProjectMemberMapper;
 import com.bassim.agilflowplatforme.repositories.ProjectMemberRepository;
@@ -26,17 +27,24 @@ public class ProjectMemberService {
     private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
     private final RoleRepository roleRepository;
+    private final UserService userService;
 
     public ProjectMemberService(ProjectMemberRepository repository, UserRepository userRepository,
-                               ProjectRepository projectRepository, RoleRepository roleRepository) {
+                               ProjectRepository projectRepository, RoleRepository roleRepository, UserService userService) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.projectRepository = projectRepository;
         this.roleRepository = roleRepository;
+        this.userService = userService;
     }
 
     public List<ProjectMemberResponse> findAll() {
+        User currentUser = userService.getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
         return repository.findAll().stream()
+                .filter(pm -> adminSys || (currentUser != null && currentUser.getOrganization() != null && (
+                        (pm.getProject() != null && pm.getProject().getOrganization() != null && currentUser.getOrganization().getId().equals(pm.getProject().getOrganization().getId())) ||
+                        (pm.getUser() != null && pm.getUser().getOrganization() != null && currentUser.getOrganization().getId().equals(pm.getUser().getOrganization().getId())))))
                 .map(ProjectMemberMapper::toResponse)
                 .toList();
     }

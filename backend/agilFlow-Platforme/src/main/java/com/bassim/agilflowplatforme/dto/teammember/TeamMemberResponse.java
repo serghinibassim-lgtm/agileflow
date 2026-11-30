@@ -7,5 +7,6 @@ public record TeamMemberResponse(
         UUID id,
         String userId,
         UUID teamId,
+        String responsibility,
         LocalDateTime joinedAt
 ) {}

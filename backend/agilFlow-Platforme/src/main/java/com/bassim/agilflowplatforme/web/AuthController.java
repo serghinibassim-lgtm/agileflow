@@ -2,6 +2,7 @@ package com.bassim.agilflowplatforme.web;
 
 
 import com.bassim.agilflowplatforme.dto.LoginRequest;
+import com.bassim.agilflowplatforme.dto.auth.RegisterRequest;
 import com.bassim.agilflowplatforme.services.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,6 +54,27 @@ public class AuthController {
                 "token", token
         ));
 
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(
+            @Valid @RequestBody RegisterRequest request,
+            HttpServletResponse response
+    ) {
+        String token = authService.register(request);
+
+        ResponseCookie cookie = ResponseCookie.from("ACCESS_TOKEN", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(Duration.ofMillis(jwtExpiration))
+                .sameSite("Lax")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        return ResponseEntity.ok(Map.of(
+                "message", "Inscription réussie",
+                "token", token
+        ));
     }
 
     @PostMapping("/logout")

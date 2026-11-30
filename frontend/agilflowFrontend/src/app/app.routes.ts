@@ -11,6 +11,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/pages/login/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/pages/register/register.page').then((m) => m.RegisterPage),
+  },
+  {
     path: 'forbidden',
     loadComponent: () =>
       import('./features/auth/pages/forbidden/forbidden.page').then((m) => m.ForbiddenPage),
@@ -50,6 +55,11 @@ export const routes: Routes = [
         path: 'tasks',
         loadComponent: () =>
           import('./features/tasks/pages/tasks-board/tasks-board.page').then((m) => m.TasksBoardPage),
+      },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./features/reports/pages/reports-page/reports-page').then((m) => m.ReportsPage),
       },
       {
         path: 'users',

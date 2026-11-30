@@ -8,6 +8,8 @@ export interface SprintResponse {
   endDate: string | null;
   status: SprintStatus;
   projectId: string | null;
+  teamId: string | null;
+  teamName: string | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
@@ -19,6 +21,7 @@ export interface CreateSprintRequest {
   endDate: string;
   status: SprintStatus;
   projectId: string;
+  teamId?: string | null;
 }
 
 export interface UpdateSprintRequest {
@@ -27,6 +30,25 @@ export interface UpdateSprintRequest {
   startDate: string;
   endDate: string;
   status: SprintStatus;
+  teamId?: string | null;
+}
+
+export interface SprintReportResponse {
+  sprintId: string;
+  sprintName: string;
+  goal: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: string;
+  teamName: string | null;
+  totalTasks: number;
+  todoTasks: number;
+  inProgressTasks: number;
+  inReviewTasks: number;
+  doneTasks: number;
+  blockedTasks: number;
+  plannedStoryPoints: number;
+  completedStoryPoints: number;
 }
 
 export interface SprintBacklogItemResponse {

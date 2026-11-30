@@ -1,17 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../../core/services/toast.service';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { AuthService } from '../../../auth/services/auth.service';
 import { RoleName } from '../../../../shared/models/enums';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
 import { UserResponse } from '../../../users/models/user.model';
 import { UserService } from '../../../users/services/user.service';
 import { TeamMemberResponse, TeamResponse } from '../../models/team.model';
@@ -24,18 +17,7 @@ export interface TeamMembersDialogData {
 @Component({
   selector: 'app-team-members-dialog',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatListModule,
-    MatDividerModule,
-    MatTooltipModule,
-    InitialsPipe,
-  ],
+  imports: [ReactiveFormsModule, InitialsPipe],
   templateUrl: './team-members-dialog.component.html',
 })
 export class TeamMembersDialogComponent {
@@ -43,8 +25,8 @@ export class TeamMembersDialogComponent {
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
   readonly auth = inject(AuthService);
-  readonly data = inject<TeamMembersDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<TeamMembersDialogComponent, boolean>);
+  readonly data = inject<TeamMembersDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<TeamMembersDialogComponent, boolean>);
 
   readonly canManageMembers = computed(() =>
     this.auth.hasAnyRole([RoleName.ADMIN_SYS, RoleName.ADMIN_ORGANISATION, RoleName.SCRUM_MASTER]),
@@ -53,6 +35,8 @@ export class TeamMembersDialogComponent {
   readonly members = signal<TeamMemberResponse[]>([]);
   readonly users = signal<UserResponse[]>([]);
   readonly memberControl = new FormControl('', { nonNullable: true });
+  readonly responsibilityControl = new FormControl('', { nonNullable: true });
+  readonly responsibilities = ['Scrum Master', 'Product Owner', 'Développeur', 'Testeur', 'Designer'];
   changed = false;
 
   readonly availableUsers = computed(() => {
@@ -70,9 +54,19 @@ export class TeamMembersDialogComponent {
     if (!userId) {
       return;
     }
-    this.teamService.addMember({ teamId: this.data.team.id, userId }).subscribe(() => {
+    const responsibility = this.responsibilityControl.value || null;
+    this.teamService.addMember({ teamId: this.data.team.id, userId, responsibility }).subscribe(() => {
       this.toast.success('Membre ajouté à l’équipe.');
       this.memberControl.reset();
+      this.responsibilityControl.reset();
+      this.changed = true;
+      this.load();
+    });
+  }
+
+  updateResponsibility(member: TeamMemberResponse, responsibility: string): void {
+    this.teamService.updateMember(member.id, { responsibility }).subscribe(() => {
+      this.toast.success('Responsabilité mise à jour.');
       this.changed = true;
       this.load();
     });

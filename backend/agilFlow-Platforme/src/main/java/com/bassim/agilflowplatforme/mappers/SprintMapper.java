@@ -32,6 +32,8 @@ public class SprintMapper {
     public static SprintResponse toResponse(Sprint s) {
         if (s == null) return null;
         UUID projectId = s.getProject() == null ? null : s.getProject().getId();
-        return new SprintResponse(s.getId(), s.getName(), s.getGoal(), s.getStartDate(), s.getEndDate(), s.getStatus(), projectId, s.getCreatedAt(), s.getUpdatedAt());
+        UUID teamId = s.getTeam() == null ? null : s.getTeam().getId();
+        String teamName = s.getTeam() == null ? null : s.getTeam().getName();
+        return new SprintResponse(s.getId(), s.getName(), s.getGoal(), s.getStartDate(), s.getEndDate(), s.getStatus(), projectId, teamId, teamName, s.getCreatedAt(), s.getUpdatedAt());
     }
 }

@@ -5,6 +5,7 @@ interface JwtPayload {
   sub?: string;
   roles?: string[];
   exp?: number;
+  organizationId?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -57,6 +58,7 @@ export class TokenStorageService {
       email: payload.sub ?? '',
       roles: (payload.roles ?? [])
         .map((role) => role.replace(/^ROLE_/, '')),
+      organizationId: payload.organizationId ?? null,
     };
   }
 

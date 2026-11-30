@@ -3,7 +3,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
-import { LoginRequest, LoginResponse } from '../models/auth.model';
+import { LoginRequest, LoginResponse, RegisterRequest } from '../models/auth.model';
 
 import { RoleName } from '../../../shared/models/enums';
 
@@ -19,6 +19,12 @@ export class AuthService {
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http
       .post<LoginResponse>(`${this.apiUrl}/api/auth/login`, request)
+      .pipe(tap((response) => this.tokenStorage.save(response.token)));
+  }
+
+  register(request: RegisterRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/api/auth/register`, request)
       .pipe(tap((response) => this.tokenStorage.save(response.token)));
   }
 

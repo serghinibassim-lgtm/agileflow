@@ -1,13 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../../core/services/toast.service';
 import {
   TASK_PRIORITY_LABELS,
@@ -15,7 +7,8 @@ import {
   TaskPriority,
   TaskStatus,
 } from '../../../../shared/models/enums';
-import { parseIsoDate, toIsoDate } from '../../../../shared/utils/date.utils';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
+import { toIsoDate } from '../../../../shared/utils/date.utils';
 import { BacklogItemResponse } from '../../../backlog/models/backlog.model';
 import { BacklogService } from '../../../backlog/services/backlog.service';
 import { SprintBacklogItemResponse } from '../../../sprints/models/sprint.model';
@@ -33,17 +26,7 @@ export interface TaskFormDialogData {
 @Component({
   selector: 'app-task-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatDatepickerModule,
-    MatProgressSpinnerModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './task-form.component.html',
 })
 export class TaskFormComponent {
@@ -53,8 +36,8 @@ export class TaskFormComponent {
   private readonly backlogService = inject(BacklogService);
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
-  readonly data = inject<TaskFormDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<TaskFormComponent, boolean>);
+  readonly data = inject<TaskFormDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<TaskFormComponent, boolean>);
 
   sprintItems: SprintBacklogItemResponse[] = [];
   backlogItems: BacklogItemResponse[] = [];
@@ -68,7 +51,7 @@ export class TaskFormComponent {
     description: [''],
     status: [TaskStatus.TODO, [Validators.required]],
     priority: [TaskPriority.MEDIUM, [Validators.required]],
-    dueDate: [null as Date | null],
+    dueDate: [''],
     assignedToId: [''],
     sprintBacklogItemId: ['', [Validators.required]],
   });
@@ -143,7 +126,7 @@ export class TaskFormComponent {
         description: this.task.description ?? '',
         status: this.task.status,
         priority: this.task.priority,
-        dueDate: parseIsoDate(this.task.dueDate),
+        dueDate: toIsoDate(this.task.dueDate) ?? '',
         assignedToId: this.task.assignedToId ?? '',
         sprintBacklogItemId: this.task.sprintBacklogItemId ?? '',
       });
@@ -155,7 +138,7 @@ export class TaskFormComponent {
         description: '',
         status: this.data.defaultStatus,
         priority: TaskPriority.MEDIUM,
-        dueDate: null,
+        dueDate: '',
         assignedToId: '',
         sprintBacklogItemId: this.sprintItems[0]?.id ?? '',
       });

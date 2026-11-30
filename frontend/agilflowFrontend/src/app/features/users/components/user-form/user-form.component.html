@@ -1,83 +1,157 @@
-<h2 mat-dialog-title>{{ user ? 'Modifier un utilisateur' : 'Nouvel utilisateur' }}</h2>
+<!-- Modal Header -->
+<div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div>
+    <h2 class="text-base font-bold text-slate-900 tracking-tight">
+      {{ user ? 'Modifier l’utilisateur' : 'Nouvel utilisateur' }}
+    </h2>
+    <p class="text-xs text-slate-500 mt-0.5">
+      {{ user ? 'Mettez à jour les informations du compte.' : 'Créez un compte et affectez ses rôles applicatifs.' }}
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn-icon"
+    aria-label="Fermer la boîte de dialogue"
+    (click)="dialogRef.close(false)"
+  >
+    <span class="material-symbols-outlined text-[18px]">close</span>
+  </button>
+</div>
 
-<mat-dialog-content>
-  <p class="mb-5 text-sm text-slate-500">
-    {{ user ? 'Mettez à jour les informations du compte.' : 'Créez un compte et attribuez ses rôles.' }}
-  </p>
-
-  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-    <div class="grid gap-4 sm:grid-cols-2">
-      <mat-form-field appearance="outline">
-        <mat-label>Prénom</mat-label>
-        <input matInput formControlName="firstname" placeholder="Prénom" />
-        @if (form.controls.firstname.touched && form.controls.firstname.invalid) {
-          <mat-error>Le prénom est requis.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Nom</mat-label>
-        <input matInput formControlName="lastname" placeholder="Nom" />
-        @if (form.controls.lastname.touched && form.controls.lastname.invalid) {
-          <mat-error>Le nom est requis.</mat-error>
-        }
-      </mat-form-field>
-    </div>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Adresse email</mat-label>
-      <mat-icon matPrefix>mail</mat-icon>
-      <input matInput type="email" formControlName="email" placeholder="utilisateur@agileflow.com" />
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <mat-error>Une adresse email valide est requise.</mat-error>
+<!-- Modal Body -->
+<form [formGroup]="form" (ngSubmit)="submit()" class="overflow-y-auto max-h-[70vh] p-6 space-y-4">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="user-firstname" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Prénom *
+      </label>
+      <input
+        id="user-firstname"
+        type="text"
+        formControlName="firstname"
+        placeholder="Prénom"
+        class="form-input"
+        [class.is-invalid]="form.controls.firstname.touched && form.controls.firstname.invalid"
+      />
+      @if (form.controls.firstname.touched && form.controls.firstname.invalid) {
+        <p class="mt-1 text-xs text-red-600 font-medium">Le prénom est requis.</p>
       }
-    </mat-form-field>
-
-    @if (!user) {
-      <mat-form-field appearance="outline">
-        <mat-label>Mot de passe</mat-label>
-        <mat-icon matPrefix>lock</mat-icon>
-        <input matInput type="password" formControlName="password" placeholder="Minimum 4 caractères" />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <mat-error>Le mot de passe doit contenir au moins 4 caractères.</mat-error>
-        }
-      </mat-form-field>
-    }
-
-    <mat-form-field appearance="outline">
-      <mat-label>Organisation</mat-label>
-      <mat-select formControlName="organizationId">
-        <mat-option value="">Aucune organisation</mat-option>
-        @for (organization of organizations; track organization.id) {
-          <mat-option [value]="organization.id">{{ organization.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    </div>
 
     <div>
-      <p class="mb-2 text-sm font-medium text-slate-700">Rôles</p>
-      <mat-chip-listbox multiple aria-label="Rôles de l'utilisateur">
-        @for (role of roles; track role.roleId) {
-          <mat-chip-option
-            [selected]="selectedRoleIds.has(role.roleId)"
-            (selectionChange)="toggleRole(role.roleId, $event.selected)"
-          >
-            {{ roleLabel(role.role) }}
-          </mat-chip-option>
-        }
-      </mat-chip-listbox>
+      <label for="user-lastname" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Nom *
+      </label>
+      <input
+        id="user-lastname"
+        type="text"
+        formControlName="lastname"
+        placeholder="Nom"
+        class="form-input"
+        [class.is-invalid]="form.controls.lastname.touched && form.controls.lastname.invalid"
+      />
+      @if (form.controls.lastname.touched && form.controls.lastname.invalid) {
+        <p class="mt-1 text-xs text-red-600 font-medium">Le nom est requis.</p>
+      }
     </div>
-  </form>
-</mat-dialog-content>
+  </div>
 
-<mat-dialog-actions align="end">
-  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
-  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
-    @if (saving) {
-      <mat-spinner diameter="18" />
-    } @else {
-      <mat-icon>save</mat-icon>
+  <div>
+    <label for="user-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+      Adresse email *
+    </label>
+    <input
+      id="user-email"
+      type="email"
+      formControlName="email"
+      placeholder="utilisateur@gmail.com"
+      class="form-input"
+      [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+    />
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <p class="mt-1 text-xs text-red-600 font-medium">Une adresse email valide est requise.</p>
     }
-    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+  </div>
+
+  @if (!user) {
+    <div>
+      <label for="user-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Mot de passe *
+      </label>
+      <input
+        id="user-password"
+        type="password"
+        formControlName="password"
+        placeholder="Minimum 4 caractères"
+        class="form-input"
+        [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+      />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="mt-1 text-xs text-red-600 font-medium">Le mot de passe doit comporter au moins 4 caractères.</p>
+      }
+    </div>
+  }
+
+  @if (!isOrgScoped) {
+    <div>
+      <label for="user-org" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Organisation
+      </label>
+      <select
+        id="user-org"
+        formControlName="organizationId"
+        class="form-select"
+      >
+        <option value="">Aucune organisation</option>
+        @for (organization of organizations; track organization.id) {
+          <option [value]="organization.id">{{ organization.name }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <!-- Roles Checklist as per DESIGN.md Section 6 -->
+  <div>
+    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
+      Rôles applicatifs
+    </label>
+    <div class="rounded border border-slate-200 bg-slate-50 p-3 grid gap-2 sm:grid-cols-2">
+      @for (role of roles; track role.roleId) {
+        <label class="flex items-center gap-2.5 p-1.5 rounded hover:bg-white transition-colors cursor-pointer select-none">
+          <input
+            type="checkbox"
+            [checked]="selectedRoleIds.has(role.roleId)"
+            (change)="toggleRole(role.roleId, $event)"
+            class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+          />
+          <span class="text-xs font-medium text-slate-800">{{ roleLabel(role.role) }}</span>
+        </label>
+      }
+    </div>
+  </div>
+</form>
+
+<!-- Modal Footer Actions -->
+<div class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+  <button
+    type="button"
+    class="btn-secondary"
+    (click)="dialogRef.close(false)"
+  >
+    Annuler
   </button>
-</mat-dialog-actions>
+  <button
+    type="button"
+    class="btn-primary"
+    [disabled]="saving"
+    (click)="submit()"
+  >
+    @if (saving) {
+      <span class="material-symbols-outlined spin-icon text-[18px]">progress_activity</span>
+      <span>Enregistrement…</span>
+    } @else {
+      <span class="material-symbols-outlined text-[18px]">save</span>
+      <span>Enregistrer</span>
+    }
+  </button>
+</div>

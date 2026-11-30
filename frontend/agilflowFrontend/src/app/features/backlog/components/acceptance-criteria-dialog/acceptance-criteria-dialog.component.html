@@ -1,70 +1,108 @@
-<h2 mat-dialog-title>Critères d’acceptation</h2>
+<!-- Modal Header -->
+<div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div>
+    <h2 class="text-base font-bold text-slate-900 tracking-tight">
+      Critères d'acceptation
+    </h2>
+    <p class="text-xs text-slate-500 mt-0.5 max-w-sm truncate">
+      {{ data.item.title }}
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn-icon"
+    aria-label="Fermer la boîte de dialogue"
+    (click)="close()"
+  >
+    <span class="material-symbols-outlined text-[18px]">close</span>
+  </button>
+</div>
 
-<mat-dialog-content>
-  <p class="mb-4 text-sm text-slate-500">
-    {{ data.item.title }} · Définissez les conditions de validation de cet élément.
-  </p>
-
+<!-- Modal Body -->
+<div class="overflow-y-auto max-h-[70vh] p-6 space-y-4">
   @if (canManageCriteria()) {
-    <div class="flex items-start gap-2">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
-        <mat-label>Nouveau critère</mat-label>
+    <div class="flex items-end gap-3 border-b border-slate-100 pb-4">
+      <div class="flex-1">
+        <label for="new-criterion-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Nouveau critère de validation
+        </label>
         <input
-          matInput
+          id="new-criterion-input"
+          type="text"
           [formControl]="criterionControl"
-          placeholder="Ex : l'utilisateur peut se connecter avec un email valide"
+          placeholder="Ex : L'utilisateur reçoit un email de confirmation..."
+          class="form-input"
           (keyup.enter)="add()"
         />
-      </mat-form-field>
+      </div>
       <button
         type="button"
-        mat-flat-button
-        color="primary"
-        class="!h-14"
+        class="btn-primary"
         [disabled]="!criterionControl.value.trim()"
         (click)="add()"
       >
-        <mat-icon>add</mat-icon>
+        <span class="material-symbols-outlined text-[18px]">add</span>
         Ajouter
       </button>
     </div>
-
-    <mat-divider class="!my-4" />
   }
 
-  @if (criteria().length) {
-    <mat-list>
-      @for (criterion of criteria(); track criterion.id) {
-        <mat-list-item>
-          <mat-icon
-            matListItemIcon
-            [class.text-emerald-600]="criterion.completed"
-            [class.text-slate-400]="!criterion.completed"
-          >
-            {{ criterion.completed ? 'check_circle' : 'radio_button_unchecked' }}
-          </mat-icon>
-          <span matListItemTitle class="!text-sm">{{ criterion.description }}</span>
-          @if (canManageCriteria()) {
-            <button
-              type="button"
-              mat-icon-button
-              color="warn"
-              matTooltip="Supprimer le critère"
-              (click)="remove(criterion)"
-            >
-              <mat-icon>delete</mat-icon>
-            </button>
-          }
-        </mat-list-item>
-      }
-    </mat-list>
-  } @else {
-    <div class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
-      Aucun critère d'acceptation.
-    </div>
-  }
-</mat-dialog-content>
+  <!-- Criteria List -->
+  <div>
+    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+      Conditions d'acceptation ({{ criteria().length }})
+    </h3>
 
-<mat-dialog-actions align="end">
-  <button type="button" mat-flat-button color="primary" (click)="close()">Fermer</button>
-</mat-dialog-actions>
+    @if (criteria().length) {
+      <div class="divide-y divide-slate-100 rounded border border-slate-200 bg-white overflow-hidden">
+        @for (criterion of criteria(); track criterion.id) {
+          <div class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span
+                class="material-symbols-outlined text-[18px] shrink-0 mt-0.5"
+                [class.text-emerald-600]="criterion.completed"
+                [class.text-slate-400]="!criterion.completed"
+              >
+                {{ criterion.completed ? 'check_circle' : 'radio_button_unchecked' }}
+              </span>
+              <span
+                class="text-xs text-slate-800 leading-normal"
+                [class.line-through]="criterion.completed"
+                [class.text-slate-400]="criterion.completed"
+              >
+                {{ criterion.description }}
+              </span>
+            </div>
+
+            @if (canManageCriteria()) {
+              <button
+                type="button"
+                class="btn-icon-danger"
+                (click)="remove(criterion)"
+                title="Supprimer le critère"
+                aria-label="Supprimer le critère"
+              >
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="rounded border border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-500">
+        Aucun critère d'acceptation défini pour cet élément.
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal Footer Actions -->
+<div class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+  <button
+    type="button"
+    class="btn-secondary"
+    (click)="close()"
+  >
+    Fermer
+  </button>
+</div>

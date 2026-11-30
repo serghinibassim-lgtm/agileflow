@@ -1,0 +1,189 @@
+<div class="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 flex justify-center items-center">
+  <div class="w-full max-w-xl">
+    <!-- Brand -->
+    <div class="flex items-center justify-center gap-2.5 mb-8">
+      <div class="flex h-9 w-9 items-center justify-center rounded bg-slate-900 text-white font-bold text-base">
+        AF
+      </div>
+      <span class="text-xl font-bold tracking-tight text-slate-900">
+        Agile<span class="text-red-600">Flow</span>
+      </span>
+    </div>
+
+    <!-- Registration Card -->
+    <div class="rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
+      <div class="border-b border-slate-200 pb-4 mb-6">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Créer un compte entreprise</h1>
+        <p class="mt-1 text-xs text-slate-600">Renseignez vos coordonnées et votre organisation pour démarrer.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+        <!-- User Info -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="reg-firstname" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              Prénom
+            </label>
+            <input
+              id="reg-firstname"
+              type="text"
+              formControlName="firstname"
+              placeholder="Prénom"
+              class="form-input"
+              [class.is-invalid]="form.controls.firstname.touched && form.controls.firstname.invalid"
+            />
+          </div>
+          <div>
+            <label for="reg-lastname" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              Nom
+            </label>
+            <input
+              id="reg-lastname"
+              type="text"
+              formControlName="lastname"
+              placeholder="Nom"
+              class="form-input"
+              [class.is-invalid]="form.controls.lastname.touched && form.controls.lastname.invalid"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="reg-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            Adresse email professionnelle
+          </label>
+          <input
+            id="reg-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="vous@entreprise.com"
+            class="form-input"
+            [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="reg-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+              Mot de passe
+            </label>
+            <button
+              type="button"
+              (click)="togglePassword()"
+              class="text-xs text-slate-500 hover:text-red-600 transition-colors"
+            >
+              {{ hidePassword() ? 'Afficher' : 'Masquer' }}
+            </button>
+          </div>
+          <input
+            id="reg-password"
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="Minimum 4 caractères"
+            class="form-input"
+            [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+        </div>
+
+        <!-- Section Organization -->
+        <div class="border-t border-slate-200 pt-5 mt-6">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+            Informations sur l'organisation
+          </h2>
+
+          <div class="space-y-4">
+            <div>
+              <label for="reg-org-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Nom de l'organisation
+              </label>
+              <input
+                id="reg-org-name"
+                type="text"
+                formControlName="organizationName"
+                placeholder="Acme Corp"
+                class="form-input"
+                [class.is-invalid]="form.controls.organizationName.touched && form.controls.organizationName.invalid"
+              />
+            </div>
+
+            <div>
+              <label for="reg-org-desc" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Description (optionnelle)
+              </label>
+              <textarea
+                id="reg-org-desc"
+                formControlName="organizationDescription"
+                rows="2"
+                placeholder="Secteur d'activité, mission..."
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="reg-org-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  Email de contact
+                </label>
+                <input
+                  id="reg-org-email"
+                  type="email"
+                  formControlName="organizationEmail"
+                  placeholder="contact@entreprise.com"
+                  class="form-input"
+                />
+              </div>
+              <div>
+                <label for="reg-org-phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  Téléphone
+                </label>
+                <input
+                  id="reg-org-phone"
+                  type="tel"
+                  formControlName="organizationPhone"
+                  placeholder="+33 1 23 45 67 89"
+                  class="form-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-org-addr" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Adresse
+              </label>
+              <input
+                id="reg-org-addr"
+                type="text"
+                formControlName="organizationAddress"
+                placeholder="Siège social, ville"
+                class="form-input"
+              />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-primary w-full py-2.5 mt-6"
+          [disabled]="loading() || form.invalid"
+        >
+          @if (loading()) {
+            <span class="material-symbols-outlined spin-icon text-[18px]">progress_activity</span>
+            <span>Inscription…</span>
+          } @else {
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            <span>Créer le compte</span>
+          }
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-xs text-slate-600">
+        Déjà un compte ?
+        <a routerLink="/login" class="font-semibold text-slate-900 hover:text-red-600 underline transition-colors">
+          Se connecter
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

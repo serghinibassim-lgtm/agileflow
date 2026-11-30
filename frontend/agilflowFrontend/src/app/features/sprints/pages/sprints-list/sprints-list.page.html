@@ -1,17 +1,23 @@
 <div class="space-y-6">
-  <app-page-header title="Sprints" subtitle="Planifiez et suivez vos sprints Scrum.">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-56">
-      <mat-label>Projet</mat-label>
-      <mat-select [value]="projectFilter" (selectionChange)="projectFilter = $event.value">
-        <mat-option value="">Tous les projets</mat-option>
+  <app-page-header title="Sprints" subtitle="Planifiez et suivez l'exécution de vos itérations Scrum.">
+    <div class="flex items-center gap-2">
+      <label for="sprint-project-filter" class="sr-only">Filtrer par projet</label>
+      <select
+        id="sprint-project-filter"
+        [value]="projectFilter"
+        (change)="projectFilter = $any($event.target).value"
+        class="form-select w-52 text-xs font-medium"
+      >
+        <option value="">Tous les projets</option>
         @for (project of projects(); track project.id) {
-          <mat-option [value]="project.id">{{ project.name }}</mat-option>
+          <option [value]="project.id">{{ project.name }}</option>
         }
-      </mat-select>
-    </mat-form-field>
+      </select>
+    </div>
+
     @if (canManageSprints()) {
-      <button type="button" mat-flat-button color="primary" (click)="openCreate()">
-        <mat-icon>add</mat-icon>
+      <button type="button" class="btn-primary" (click)="openCreate()">
+        <span class="material-symbols-outlined text-[18px]">add</span>
         Nouveau sprint
       </button>
     }
@@ -20,103 +26,107 @@
   @if (filteredSprints().length) {
     <div class="grid gap-5 md:grid-cols-2">
       @for (sprint of filteredSprints(); track sprint.id) {
-        <mat-card appearance="outlined" class="transition hover:-translate-y-0.5 hover:shadow-md">
-          <mat-card-content class="!p-5">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                  <mat-icon>directions_run</mat-icon>
-                </div>
-                <div>
-                  <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-                    {{ projectName(sprint.projectId) }}
-                  </p>
-                  <h2 class="mt-0.5 text-base font-semibold text-slate-900">{{ sprint.name }}</h2>
-                </div>
+        <div class="rounded-lg border border-slate-200 bg-white p-5 flex flex-col justify-between hover:border-slate-300 transition-colors">
+          <div>
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {{ projectName(sprint.projectId) }}
+                </span>
+                @if (sprint.teamName) {
+                  <span class="text-[10px] text-slate-400"> · {{ sprint.teamName }}</span>
+                }
+                <h2 class="text-base font-bold text-slate-900 tracking-tight mt-0.5">{{ sprint.name }}</h2>
               </div>
-              <div class="flex items-center gap-2">
-                <app-status-badge [value]="sprint.status" kind="sprint" />
-                <button
-                  type="button"
-                  mat-icon-button
-                  matTooltip="Actions"
-                  [matMenuTriggerFor]="sprintMenu"
-                >
-                  <mat-icon>more_vert</mat-icon>
-                </button>
-                <mat-menu #sprintMenu="matMenu">
-                  <button type="button" mat-menu-item (click)="openSprintBacklog(sprint)">
-                    <mat-icon>list_alt</mat-icon>
-                    <span>Sprint backlog</span>
-                  </button>
-                  @if (canManageSprints()) {
-                    <button type="button" mat-menu-item (click)="openEdit(sprint)">
-                      <mat-icon>edit</mat-icon>
-                      <span>Modifier</span>
-                    </button>
-                  }
-                  @if (canDeleteSprint()) {
-                    <button type="button" mat-menu-item (click)="remove(sprint)">
-                      <mat-icon color="warn">delete</mat-icon>
-                      <span>Supprimer</span>
-                    </button>
-                  }
-                </mat-menu>
-              </div>
+              <app-status-badge [value]="sprint.status" kind="sprint" />
             </div>
 
-            <p class="mt-3 line-clamp-2 min-h-10 text-sm text-slate-500">
-              {{ sprint.goal || 'Aucun objectif défini.' }}
+            <p class="mt-3 text-xs text-slate-600 line-clamp-2 min-h-8">
+              {{ sprint.goal || 'Aucun objectif défini pour ce sprint.' }}
             </p>
 
-            <div class="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-xs">
+            <div class="mt-4 grid grid-cols-2 gap-2 border-t border-b border-slate-100 py-2.5 text-xs">
               <div>
-                <p class="flex items-center gap-1 font-semibold uppercase tracking-wide text-slate-400">
-                  <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">play_arrow</mat-icon>
-                  Début
-                </p>
-                <p class="mt-0.5 text-slate-700">{{ dateLabel(sprint.startDate) }}</p>
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-600">Début</span>
+                <span class="text-slate-900 font-medium tabular-nums">{{ dateLabel(sprint.startDate) }}</span>
               </div>
-              <div class="text-right">
-                <p class="flex items-center justify-end gap-1 font-semibold uppercase tracking-wide text-slate-400">
-                  <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">flag</mat-icon>
-                  Fin
-                </p>
-                <p class="mt-0.5 text-slate-700">{{ dateLabel(sprint.endDate) }}</p>
+              <div>
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-600">Fin</span>
+                <span class="text-slate-900 font-medium tabular-nums">{{ dateLabel(sprint.endDate) }}</span>
               </div>
             </div>
+          </div>
 
-            <div class="mt-4 flex items-center justify-between">
-              <button
-                type="button"
-                mat-stroked-button
-                [matBadge]="sprintItemCount(sprint.id)"
-                matBadgeColor="primary"
-                matBadgeSize="small"
-                (click)="openSprintBacklog(sprint)"
-              >
-                <mat-icon>list_alt</mat-icon>
-                Sprint backlog
-              </button>
-              @if (canManageSprints()) {
-                <button type="button" mat-icon-button matTooltip="Modifier" (click)="openEdit(sprint)">
-                  <mat-icon>edit</mat-icon>
+          <div class="mt-4 flex items-center justify-between pt-2">
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              (click)="openSprintBacklog(sprint)"
+            >
+              <span class="material-symbols-outlined text-[16px]">list_alt</span>
+              Sprint backlog
+              <span class="ml-1 inline-flex items-center justify-center rounded-full bg-slate-900 text-white text-[10px] font-bold px-1.5 py-0.2 tabular-nums">
+                {{ sprintItemCount(sprint.id) }}
+              </span>
+            </button>
+
+            @if (canManageSprints() || canDeleteSprint()) {
+              <div class="flex items-center gap-1.5">
+                @if (canManageSprints()) {
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    (click)="openEdit(sprint)"
+                    title="Modifier le sprint"
+                    aria-label="Modifier le sprint"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="btn-icon"
+                  (click)="viewHistory(sprint)"
+                  title="Historique du sprint"
+                  aria-label="Historique du sprint"
+                >
+                  <span class="material-symbols-outlined text-[16px]">history</span>
                 </button>
-              }
-            </div>
-          </mat-card-content>
-        </mat-card>
+                <button
+                  type="button"
+                  class="btn-icon"
+                  (click)="viewReport(sprint)"
+                  title="Rapport du sprint"
+                  aria-label="Rapport du sprint"
+                >
+                  <span class="material-symbols-outlined text-[16px]">assessment</span>
+                </button>
+                @if (canDeleteSprint()) {
+                  <button
+                    type="button"
+                    class="btn-icon-danger"
+                    (click)="remove(sprint)"
+                    title="Supprimer le sprint"
+                    aria-label="Supprimer le sprint"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
       }
     </div>
   } @else {
     <app-empty-state
       icon="directions_run"
       title="Aucun sprint"
-      message="Planifiez votre premier sprint et ajoutez-y des éléments du Product Backlog."
+      message="Planifiez votre premier sprint et associez-y des éléments du backlog."
     >
       @if (canManageSprints()) {
-        <button type="button" mat-flat-button color="primary" (click)="openCreate()">
-          <mat-icon>add</mat-icon>
+        <button type="button" class="btn-primary" (click)="openCreate()">
+          <span class="material-symbols-outlined text-[18px]">add</span>
           Créer un sprint
         </button>
       }

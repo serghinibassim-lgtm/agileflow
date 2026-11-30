@@ -1,6 +1,6 @@
-<mat-chip-set>
-  <mat-basic-chip class="status-chip" disableRipple [ngStyle]="chipStyles">
-    <span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
-    {{ label }}
-  </mat-basic-chip>
-</mat-chip-set>
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border tabular-nums tracking-wide whitespace-nowrap"
+  [class]="badgeClass"
+>
+  {{ label }}
+</span>

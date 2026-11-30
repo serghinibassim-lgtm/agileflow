@@ -1,86 +1,162 @@
-<h2 mat-dialog-title>{{ sprint ? 'Modifier le sprint' : 'Nouveau sprint' }}</h2>
-
-<mat-dialog-content>
-  <p class="mb-5 text-sm text-slate-500">
-    {{ sprint ? 'Mettez à jour les informations du sprint.' : 'Planifiez un nouveau sprint pour un projet.' }}
-  </p>
-
-  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-    <mat-form-field appearance="outline">
-      <mat-label>Nom du sprint</mat-label>
-      <input matInput formControlName="name" placeholder="Sprint 1" />
-      @if (form.controls.name.touched && form.controls.name.invalid) {
-        <mat-error>Le nom du sprint est requis.</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Objectif du sprint</mat-label>
-      <textarea
-        matInput
-        formControlName="goal"
-        rows="2"
-        placeholder="Objectif principal du sprint..."
-      ></textarea>
-    </mat-form-field>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <mat-form-field appearance="outline">
-        <mat-label>Date de début</mat-label>
-        <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
-        <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
-        <mat-datepicker #startPicker />
-        @if (form.controls.startDate.touched && form.controls.startDate.invalid) {
-          <mat-error>La date de début est requise.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Date de fin</mat-label>
-        <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
-        <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
-        <mat-datepicker #endPicker />
-        @if (form.controls.endDate.touched && form.controls.endDate.invalid) {
-          <mat-error>La date de fin est requise.</mat-error>
-        }
-      </mat-form-field>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <mat-form-field appearance="outline">
-        <mat-label>Statut</mat-label>
-        <mat-select formControlName="status">
-          @for (status of statuses; track status) {
-            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      @if (!sprint) {
-        <mat-form-field appearance="outline">
-          <mat-label>Projet</mat-label>
-          <mat-select formControlName="projectId">
-            @for (project of projects; track project.id) {
-              <mat-option [value]="project.id">{{ project.name }}</mat-option>
-            }
-          </mat-select>
-          @if (form.controls.projectId.touched && form.controls.projectId.invalid) {
-            <mat-error>Le projet est requis.</mat-error>
-          }
-        </mat-form-field>
-      }
-    </div>
-  </form>
-</mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button type="button" mat-stroked-button (click)="dialogRef.close(false)">Annuler</button>
-  <button type="button" mat-flat-button color="primary" [disabled]="saving" (click)="submit()">
-    @if (saving) {
-      <mat-spinner diameter="18" />
-    } @else {
-      <mat-icon>save</mat-icon>
-    }
-    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+<!-- Modal Header -->
+<div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div>
+    <h2 class="text-base font-bold text-slate-900 tracking-tight">
+      {{ sprint ? 'Modifier le sprint' : 'Nouveau sprint' }}
+    </h2>
+    <p class="text-xs text-slate-500 mt-0.5">
+      {{ sprint ? 'Mettez à jour les informations du sprint.' : 'Planifiez un nouveau sprint pour un projet.' }}
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn-icon"
+    aria-label="Fermer la boîte de dialogue"
+    (click)="dialogRef.close(false)"
+  >
+    <span class="material-symbols-outlined text-[18px]">close</span>
   </button>
-</mat-dialog-actions>
+</div>
+
+<!-- Modal Body -->
+<form [formGroup]="form" (ngSubmit)="submit()" class="overflow-y-auto max-h-[70vh] p-6 space-y-4">
+  <div>
+    <label for="sprint-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+      Nom du sprint *
+    </label>
+    <input
+      id="sprint-name"
+      type="text"
+      formControlName="name"
+      placeholder="Sprint 1"
+      class="form-input"
+      [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid"
+    />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p class="mt-1 text-xs text-red-600 font-medium">Le nom du sprint est requis.</p>
+    }
+  </div>
+
+  <div>
+    <label for="sprint-goal" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+      Objectif du sprint
+    </label>
+    <textarea
+      id="sprint-goal"
+      formControlName="goal"
+      rows="2"
+      placeholder="Objectif principal à atteindre durant ce sprint..."
+      class="form-textarea"
+    ></textarea>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="sprint-start-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Date de début *
+      </label>
+      <input
+        id="sprint-start-date"
+        type="date"
+        formControlName="startDate"
+        class="form-input tabular-nums"
+        [class.is-invalid]="form.controls.startDate.touched && form.controls.startDate.invalid"
+      />
+      @if (form.controls.startDate.touched && form.controls.startDate.invalid) {
+        <p class="mt-1 text-xs text-red-600 font-medium">La date de début est requise.</p>
+      }
+    </div>
+
+    <div>
+      <label for="sprint-end-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Date de fin *
+      </label>
+      <input
+        id="sprint-end-date"
+        type="date"
+        formControlName="endDate"
+        class="form-input tabular-nums"
+        [class.is-invalid]="form.controls.endDate.touched && form.controls.endDate.invalid"
+      />
+      @if (form.controls.endDate.touched && form.controls.endDate.invalid) {
+        <p class="mt-1 text-xs text-red-600 font-medium">La date de fin est requise.</p>
+      }
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="sprint-status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Statut
+      </label>
+      <select
+        id="sprint-status"
+        formControlName="status"
+        class="form-select"
+      >
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabel(status) }}</option>
+        }
+      </select>
+    </div>
+
+    @if (!sprint) {
+      <div>
+        <label for="sprint-project" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          Projet *
+        </label>
+        <select
+          id="sprint-project"
+          formControlName="projectId"
+          class="form-select"
+          [class.is-invalid]="form.controls.projectId.touched && form.controls.projectId.invalid"
+        >
+          @for (project of projects; track project.id) {
+            <option [value]="project.id">{{ project.name }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div>
+      <label for="sprint-team" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        Équipe Scrum
+      </label>
+      <select
+        id="sprint-team"
+        formControlName="teamId"
+        class="form-select"
+      >
+        <option value="">Aucune</option>
+        @for (team of teams; track team.id) {
+          <option [value]="team.id">{{ team.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</form>
+
+<!-- Modal Footer Actions -->
+<div class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+  <button
+    type="button"
+    class="btn-secondary"
+    (click)="dialogRef.close(false)"
+  >
+    Annuler
+  </button>
+  <button
+    type="button"
+    class="btn-primary"
+    [disabled]="saving"
+    (click)="submit()"
+  >
+    @if (saving) {
+      <span class="material-symbols-outlined spin-icon text-[18px]">progress_activity</span>
+      <span>Enregistrement…</span>
+    } @else {
+      <span class="material-symbols-outlined text-[18px]">save</span>
+      <span>Enregistrer</span>
+    }
+  </button>
+</div>

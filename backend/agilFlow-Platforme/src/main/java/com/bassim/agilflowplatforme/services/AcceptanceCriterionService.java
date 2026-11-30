@@ -4,6 +4,8 @@ import com.bassim.agilflowplatforme.dto.acceptancecriterion.AcceptanceCriterionR
 import com.bassim.agilflowplatforme.dto.acceptancecriterion.CreateAcceptanceCriterionRequest;
 import com.bassim.agilflowplatforme.entities.AcceptanceCriterion;
 import com.bassim.agilflowplatforme.entities.ProductBacklogItem;
+import com.bassim.agilflowplatforme.entities.User;
+import com.bassim.agilflowplatforme.enums.RoleName;
 import com.bassim.agilflowplatforme.exception.ResourceNotFoundException;
 import com.bassim.agilflowplatforme.mappers.AcceptanceCriterionMapper;
 import com.bassim.agilflowplatforme.repositories.AcceptanceCriterionRepository;
@@ -20,14 +22,19 @@ public class AcceptanceCriterionService {
 
     private final AcceptanceCriterionRepository repository;
     private final ProductBacklogItemRepository backlogItemRepository;
+    private final UserService userService;
 
-    public AcceptanceCriterionService(AcceptanceCriterionRepository repository, ProductBacklogItemRepository backlogItemRepository) {
+    public AcceptanceCriterionService(AcceptanceCriterionRepository repository, ProductBacklogItemRepository backlogItemRepository, UserService userService) {
         this.repository = repository;
         this.backlogItemRepository = backlogItemRepository;
+        this.userService = userService;
     }
 
     public List<AcceptanceCriterionResponse> findAll() {
+        User currentUser = userService.getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
         return repository.findAll().stream()
+                .filter(ac -> adminSys || (currentUser != null && currentUser.getOrganization() != null && ac.getBacklogItem() != null && ac.getBacklogItem().getProject() != null && ac.getBacklogItem().getProject().getOrganization() != null && currentUser.getOrganization().getId().equals(ac.getBacklogItem().getProject().getOrganization().getId())))
                 .map(AcceptanceCriterionMapper::toResponse)
                 .toList();
     }

@@ -10,6 +10,11 @@ export interface ProjectResponse {
   createdAt: string | null;
   updatedAt: string | null;
   organizationId: string | null;
+  productOwnerId: string | null;
+  productOwnerName: string | null;
+  teamIds: string[];
+  teamNames: string[];
+  archived: boolean;
 }
 
 export interface CreateProjectRequest {
@@ -19,6 +24,8 @@ export interface CreateProjectRequest {
   endDate?: string | null;
   status: ProjectStatus;
   organizationId: string;
+  productOwnerId?: string | null;
+  teamIds?: string[];
 }
 
 export interface UpdateProjectRequest {
@@ -27,4 +34,7 @@ export interface UpdateProjectRequest {
   startDate: string;
   endDate?: string | null;
   status: ProjectStatus;
+  productOwnerId?: string | null;
+  teamIds?: string[];
+  archived: boolean;
 }

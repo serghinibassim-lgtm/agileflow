@@ -1,20 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { RoleName } from '../../../../shared/models/enums';
-import {
-  AcceptanceCriterionResponse,
-  BacklogItemResponse,
-} from '../../models/backlog.model';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
+import { AcceptanceCriterionResponse, BacklogItemResponse } from '../../models/backlog.model';
 import { BacklogService } from '../../services/backlog.service';
 
 export interface AcceptanceCriteriaDialogData {
@@ -24,25 +14,15 @@ export interface AcceptanceCriteriaDialogData {
 @Component({
   selector: 'app-acceptance-criteria-dialog',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatListModule,
-    MatDividerModule,
-    MatTooltipModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './acceptance-criteria-dialog.component.html',
 })
 export class AcceptanceCriteriaDialogComponent {
   private readonly backlogService = inject(BacklogService);
   private readonly toast = inject(ToastService);
   readonly auth = inject(AuthService);
-  readonly data = inject<AcceptanceCriteriaDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<AcceptanceCriteriaDialogComponent, boolean>);
+  readonly data = inject<AcceptanceCriteriaDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<AcceptanceCriteriaDialogComponent, boolean>);
 
   readonly canManageCriteria = computed(() =>
     this.auth.hasAnyRole([
@@ -89,7 +69,7 @@ export class AcceptanceCriteriaDialogComponent {
 
   private load(): void {
     this.backlogService.findAcceptanceCriteria().subscribe((criteria) => {
-      this.criteria.set(criteria.filter((criterion) => criterion.backlogItemId === this.data.item.id));
+      this.criteria.set(criteria.filter((c) => c.backlogItemId === this.data.item.id));
     });
   }
 }

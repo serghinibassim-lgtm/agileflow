@@ -22,10 +22,16 @@ export interface TeamMemberResponse {
   id: string;
   userId: string;
   teamId: string;
+  responsibility: string | null;
   joinedAt: string | null;
 }
 
 export interface AddTeamMemberRequest {
   userId: string;
   teamId: string;
+  responsibility?: string | null;
+}
+
+export interface UpdateTeamMemberRequest {
+  responsibility?: string | null;
 }

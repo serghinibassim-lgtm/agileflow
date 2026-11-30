@@ -4,6 +4,7 @@ import com.bassim.agilflowplatforme.enums.ProjectStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public record ProjectResponse(
@@ -15,5 +16,10 @@ public record ProjectResponse(
         ProjectStatus status,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        UUID organizationId
+        UUID organizationId,
+        String productOwnerId,
+        String productOwnerName,
+        List<UUID> teamIds,
+        List<String> teamNames,
+        boolean archived
 ) {}

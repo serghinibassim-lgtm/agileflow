@@ -2,6 +2,7 @@ package com.bassim.agilflowplatforme.web;
 
 import com.bassim.agilflowplatforme.dto.teammember.AddTeamMemberRequest;
 import com.bassim.agilflowplatforme.dto.teammember.TeamMemberResponse;
+import com.bassim.agilflowplatforme.dto.teammember.UpdateTeamMemberRequest;
 import com.bassim.agilflowplatforme.services.TeamMemberService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,11 @@ public class TeamMemberController {
     @PostMapping
     public TeamMemberResponse add(@Valid @RequestBody AddTeamMemberRequest request) {
         return service.create(request);
+    }
+
+    @PutMapping("/{id}")
+    public TeamMemberResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateTeamMemberRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")

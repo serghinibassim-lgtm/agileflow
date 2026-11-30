@@ -13,5 +13,6 @@ public record CreateSprintRequest(
         @NotNull LocalDate startDate,
         @NotNull LocalDate endDate,
         @NotNull SprintStatus status,
-        @NotNull UUID projectId
+        @NotNull UUID projectId,
+        UUID teamId
 ) {}

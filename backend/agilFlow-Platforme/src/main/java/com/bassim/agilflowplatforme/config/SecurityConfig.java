@@ -36,7 +36,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.function.Supplier;
-
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -73,53 +72,55 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         
 
-                        // 1. ORGANISATIONS (Module 1/Architecture : réservé à ADMIN_SYS ; lecture autorisée pour ADMIN_ORGANISATION)
+                        // 1. ORGANISATIONS : lecture pour ADMIN_SYS/ADMIN_ORGANISATION ; modification/suppression par ADMIN_SYS (création via inscription entreprise)
                         .requestMatchers(HttpMethod.GET, "/organizations/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
-                        .requestMatchers("/organizations/**").hasRole("ADMIN_SYS")
+                        .requestMatchers(HttpMethod.PUT, "/organizations/**").hasRole("ADMIN_SYS")
+                        .requestMatchers(HttpMethod.DELETE, "/organizations/**").hasRole("ADMIN_SYS")
+                        .requestMatchers("/organizations/**").denyAll()
 
-                        // 2. UTILISATEURS (Module 1 : gestion des comptes par ADMIN_SYS et ADMIN_ORGANISATION)
+                        // 2. UTILISATEURS (gestion des comptes par ADMIN_ORGANISATION uniquement)
                         // Lecture accessible aux utilisateurs authentifiés (pour l'assignation des tâches et affichage des membres)
                         .requestMatchers(HttpMethod.GET, "/users/**").authenticated()
-                        .requestMatchers("/users/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
+                        .requestMatchers("/users/**").hasRole("ADMIN_ORGANISATION")
 
-                        // 3. RÔLES (ADMIN_SYS et ADMIN_ORGANISATION)
-                        .requestMatchers("/roles/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
+                        // 3. RÔLES (ADMIN_ORGANISATION)
+                        .requestMatchers("/roles/**").hasRole("ADMIN_ORGANISATION")
 
-                        // 4. PROJETS (Module 2 : création/suppression par ADMIN_SYS et ADMIN_ORGANISATION, modification par ADMINs et PRODUCT_OWNER)
+                        // 4. PROJETS (création/suppression par ADMIN_ORGANISATION, modification par ADMIN_ORGANISATION et PRODUCT_OWNER)
                         .requestMatchers(HttpMethod.GET, "/projects/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/projects/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
-                        .requestMatchers(HttpMethod.PUT, "/projects/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "PRODUCT_OWNER")
-                        .requestMatchers(HttpMethod.DELETE, "/projects/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
+                        .requestMatchers(HttpMethod.POST, "/projects/**").hasRole("ADMIN_ORGANISATION")
+                        .requestMatchers(HttpMethod.PUT, "/projects/**").hasAnyRole("ADMIN_ORGANISATION", "PRODUCT_OWNER")
+                        .requestMatchers(HttpMethod.DELETE, "/projects/**").hasRole("ADMIN_ORGANISATION")
 
-                        // 5. MEMBRES DE PROJETS : gérés par ADMIN_SYS et ADMIN_ORGANISATION
+                        // 5. MEMBRES DE PROJETS : gérés par ADMIN_ORGANISATION
                         .requestMatchers(HttpMethod.GET, "/project-members/**").authenticated()
-                        .requestMatchers("/project-members/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
+                        .requestMatchers("/project-members/**").hasRole("ADMIN_ORGANISATION")
 
-                        // 6. ÉQUIPES (Module 3 : création, modification, suppression par ADMIN_SYS, ADMIN_ORGANISATION, SCRUM_MASTER)
+                        // 6. ÉQUIPES (création, modification, suppression par ADMIN_ORGANISATION et SCRUM_MASTER)
                         .requestMatchers(HttpMethod.GET, "/teams/**").authenticated()
-                        .requestMatchers("/teams/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "SCRUM_MASTER")
+                        .requestMatchers("/teams/**").hasAnyRole("ADMIN_ORGANISATION", "SCRUM_MASTER")
 
-                        // 7. MEMBRES D'ÉQUIPES : gérés par ADMIN_SYS, ADMIN_ORGANISATION, SCRUM_MASTER
+                        // 7. MEMBRES D'ÉQUIPES : gérés par ADMIN_ORGANISATION et SCRUM_MASTER
                         .requestMatchers(HttpMethod.GET, "/team-members/**").authenticated()
-                        .requestMatchers("/team-members/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "SCRUM_MASTER")
+                        .requestMatchers("/team-members/**").hasAnyRole("ADMIN_ORGANISATION", "SCRUM_MASTER")
 
-                        // 8. PRODUCT BACKLOG & CRITÈRES D'ACCEPTATION (Module 4 : gérés par PRODUCT_OWNER, ADMIN_SYS, ADMIN_ORGANISATION)
+                        // 8. PRODUCT BACKLOG & CRITÈRES D'ACCEPTATION (gérés par PRODUCT_OWNER et ADMIN_ORGANISATION)
                         .requestMatchers(HttpMethod.GET, "/product-backlog/**").authenticated()
-                        .requestMatchers("/product-backlog/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "PRODUCT_OWNER")
+                        .requestMatchers("/product-backlog/**").hasAnyRole("ADMIN_ORGANISATION", "PRODUCT_OWNER")
                         .requestMatchers(HttpMethod.GET, "/acceptance-criteria/**").authenticated()
-                        .requestMatchers("/acceptance-criteria/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "PRODUCT_OWNER")
+                        .requestMatchers("/acceptance-criteria/**").hasAnyRole("ADMIN_ORGANISATION", "PRODUCT_OWNER")
 
-                        // 9. SPRINTS & SPRINT BACKLOG (Module 5 : gérés par SCRUM_MASTER, PRODUCT_OWNER, ADMIN_SYS, ADMIN_ORGANISATION)
+                        // 9. SPRINTS & SPRINT BACKLOG (gérés par SCRUM_MASTER, PRODUCT_OWNER et ADMIN_ORGANISATION)
                         .requestMatchers(HttpMethod.GET, "/sprints/**").authenticated()
-                        .requestMatchers("/sprints/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "SCRUM_MASTER", "PRODUCT_OWNER")
+                        .requestMatchers("/sprints/**").hasAnyRole("ADMIN_ORGANISATION", "SCRUM_MASTER", "PRODUCT_OWNER")
                         .requestMatchers(HttpMethod.GET, "/sprint-backlog/**").authenticated()
-                        .requestMatchers("/sprint-backlog/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION", "SCRUM_MASTER", "PRODUCT_OWNER")
+                        .requestMatchers("/sprint-backlog/**").hasAnyRole("ADMIN_ORGANISATION", "SCRUM_MASTER", "PRODUCT_OWNER")
 
-                        // 10. TÂCHES (Module 6 : création/mise à jour par DEVELOPPER, SCRUM_MASTER, PRODUCT_OWNER, ADMINs)
+                        // 10. TÂCHES (création/mise à jour par DEVELOPPER, SCRUM_MASTER, PRODUCT_OWNER, ADMIN_ORGANISATION)
                         .requestMatchers(HttpMethod.GET, "/tasks/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/tasks/**").hasAnyRole("DEVELOPPER", "SCRUM_MASTER", "PRODUCT_OWNER", "ADMIN_ORGANISATION", "ADMIN_SYS")
-                        .requestMatchers(HttpMethod.PUT, "/tasks/**").hasAnyRole("DEVELOPPER", "SCRUM_MASTER", "PRODUCT_OWNER", "ADMIN_ORGANISATION", "ADMIN_SYS")
-                        .requestMatchers(HttpMethod.DELETE, "/tasks/**").hasAnyRole("DEVELOPPER", "SCRUM_MASTER", "PRODUCT_OWNER", "ADMIN_ORGANISATION", "ADMIN_SYS")
+                        .requestMatchers(HttpMethod.POST, "/tasks/**").hasAnyRole("DEVELOPPER", "SCRUM_MASTER", "PRODUCT_OWNER", "ADMIN_ORGANISATION")
+                        .requestMatchers(HttpMethod.PUT, "/tasks/**").hasAnyRole("DEVELOPPER", "SCRUM_MASTER", "PRODUCT_OWNER", "ADMIN_ORGANISATION")
+                        .requestMatchers(HttpMethod.DELETE, "/tasks/**").hasAnyRole("DEVELOPPER", "SCRUM_MASTER", "PRODUCT_OWNER", "ADMIN_ORGANISATION")
 
                         // 11. COMMENTAIRES & NOTIFICATIONS (Modules 6 & 8 : tous utilisateurs connectés)
                         .requestMatchers("/comments/**").authenticated()
@@ -127,9 +128,9 @@ public class SecurityConfig {
 
                         // 12. HISTORIQUES : consultation authentifiée, suppression admin
                         .requestMatchers(HttpMethod.GET, "/task-history/**").authenticated()
-                        .requestMatchers("/task-history/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
+                        .requestMatchers("/task-history/**").hasRole("ADMIN_ORGANISATION")
                         .requestMatchers(HttpMethod.GET, "/activity-history/**").authenticated()
-                        .requestMatchers("/activity-history/**").hasAnyRole("ADMIN_SYS", "ADMIN_ORGANISATION")
+                        .requestMatchers("/activity-history/**").hasRole("ADMIN_ORGANISATION")
 
 
                         .anyRequest().authenticated()

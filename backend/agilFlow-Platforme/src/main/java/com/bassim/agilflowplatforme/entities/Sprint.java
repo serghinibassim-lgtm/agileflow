@@ -1,5 +1,6 @@
 package com.bassim.agilflowplatforme.entities;
 
+import com.bassim.agilflowplatforme.entities.Team;
 import com.bassim.agilflowplatforme.enums.SprintStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -41,6 +42,10 @@ public class Sprint {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private Project project;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn
+    private Team team;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

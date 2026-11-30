@@ -1,5 +1,6 @@
 package com.bassim.agilflowplatforme.web;
 
+import com.bassim.agilflowplatforme.dto.history.ActivityHistoryResponse;
 import com.bassim.agilflowplatforme.dto.project.CreateProjectRequest;
 import com.bassim.agilflowplatforme.dto.project.ProjectResponse;
 import com.bassim.agilflowplatforme.dto.project.UpdateProjectRequest;
@@ -28,6 +29,11 @@ public class ProjectController {
     @GetMapping("/{id}")
     public ProjectResponse getById(@PathVariable UUID id) {
         return projectService.findById(id);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<ActivityHistoryResponse> getHistory(@PathVariable UUID id) {
+        return projectService.getHistory(id);
     }
 
     @PostMapping

@@ -1,6 +1,4 @@
-import { NgStyle } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { MatChipsModule } from '@angular/material/chips';
+import { Component, Input, computed } from '@angular/core';
 import {
   BACKLOG_ITEM_STATUS_LABELS,
   BACKLOG_ITEM_TYPE_LABELS,
@@ -12,15 +10,9 @@ import {
 
 type BadgeKind = 'project' | 'sprint' | 'task' | 'priority' | 'backlog' | 'type';
 
-interface ChipTone {
-  background: string;
-  color: string;
-}
-
 @Component({
   selector: 'app-status-badge',
   standalone: true,
-  imports: [MatChipsModule, NgStyle],
   templateUrl: './status-badge.component.html',
 })
 export class StatusBadgeComponent {
@@ -44,27 +36,21 @@ export class StatusBadgeComponent {
     }
   }
 
-  get tone(): ChipTone {
-    const value = this.value;
-    if (['ACTIVE', 'IN_PROGRESS', 'DONE', 'COMPLETED'].includes(value)) {
-      return { background: '#ecfdf5', color: '#047857' };
+  get badgeClass(): string {
+    const val = this.value;
+    // Échec / Bloqué / Urgent / Rejeté / Bug
+    if (['CANCELLED', 'BLOCKED', 'REJECTED', 'URGENT', 'HIGH', 'BUG'].includes(val)) {
+      return 'bg-red-50 border-red-200 text-red-700';
     }
-    if (['PLANNING', 'PLANNED', 'TODO', 'NEW', 'READY', 'REFINED'].includes(value)) {
-      return { background: '#eff6ff', color: '#1d4ed8' };
+    // Succès / Actif / Terminé
+    if (['ACTIVE', 'IN_PROGRESS', 'DONE', 'COMPLETED'].includes(val)) {
+      return 'bg-slate-800 border-slate-800 text-white';
     }
-    if (['ON_HOLD', 'IN_REVIEW', 'MEDIUM', 'IMPROVEMENT', 'TECHNICAL_TASK'].includes(value)) {
-      return { background: '#fffbeb', color: '#b45309' };
+    // Forcé / Neutre / Planifié
+    if (['OPTIONAL', 'FORCED'].includes(val)) {
+      return 'bg-transparent border-slate-300 text-slate-800';
     }
-    if (['CANCELLED', 'BLOCKED', 'REJECTED', 'URGENT', 'HIGH', 'BUG'].includes(value)) {
-      return { background: '#fff1f2', color: '#be123c' };
-    }
-    return { background: '#f1f5f9', color: '#475569' };
-  }
-
-  get chipStyles(): Record<string, string> {
-    return {
-      '--mat-chip-elevated-container-color': this.tone.background,
-      '--mat-chip-label-text-color': this.tone.color,
-    };
+    // Neutre par défaut
+    return 'bg-slate-100 border-slate-300 text-slate-800';
   }
 }

@@ -1,104 +1,131 @@
 <div class="space-y-6">
-  <app-page-header title="Utilisateurs" subtitle="Gérez les comptes et les rôles applicatifs.">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-64">
-      <mat-label>Rechercher</mat-label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput [value]="search" (input)="applyFilter($any($event.target).value)" />
-    </mat-form-field>
-    <button type="button" mat-flat-button color="primary" (click)="openCreate()">
-      <mat-icon>person_add</mat-icon>
+  <app-page-header title="Utilisateurs" subtitle="Gérez les comptes et les rôles d'accès de votre organisation.">
+    <div class="relative w-64">
+      <input
+        type="search"
+        [value]="search()"
+        (input)="applyFilter($any($event.target).value)"
+        placeholder="Rechercher un utilisateur..."
+        class="form-input text-xs pl-8"
+      />
+      <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-[16px] text-slate-400 pointer-events-none">
+        search
+      </span>
+    </div>
+
+    <button type="button" class="btn-primary" (click)="openCreate()">
+      <span class="material-symbols-outlined text-[18px]">person_add</span>
       Nouvel utilisateur
     </button>
   </app-page-header>
 
-  @if (users().length) {
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+  @if (filteredUsers().length) {
+    <!-- Table Container -->
+    <div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
       <div class="overflow-x-auto">
-        <table mat-table [dataSource]="dataSource" matSort class="w-full">
-          <ng-container matColumnDef="user">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Utilisateur</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="flex items-center gap-3 py-1">
-                <div
-                  class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700"
-                >
-                  {{ user.firstname + ' ' + user.lastname | initials }}
-                </div>
-                <div>
-                  <p class="font-medium text-slate-900">{{ user.firstname }} {{ user.lastname }}</p>
-                  <p class="text-xs text-slate-500">{{ user.userId }}</p>
-                </div>
-              </div>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="email">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
-            <td mat-cell *matCellDef="let user" class="text-slate-600">{{ user.email }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="roles">
-            <th mat-header-cell *matHeaderCellDef>Rôles</th>
-            <td mat-cell *matCellDef="let user">
-              <mat-chip-set>
-                @for (role of user.roles; track role) {
-                  <mat-basic-chip class="!bg-slate-100 !text-slate-600">
-                    {{ roleLabel(role) }}
-                  </mat-basic-chip>
-                } @empty {
-                  <span class="text-xs text-slate-400">Aucun rôle</span>
-                }
-              </mat-chip-set>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="organization">
-            <th mat-header-cell *matHeaderCellDef>Organisation</th>
-            <td mat-cell *matCellDef="let user" class="text-slate-600">
-              {{ user.organizationId || '—' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="flex justify-end">
-                <button
-                  type="button"
-                  mat-icon-button
-                  matTooltip="Actions"
-                  [matMenuTriggerFor]="userMenu"
-                >
-                  <mat-icon>more_vert</mat-icon>
-                </button>
-                <mat-menu #userMenu="matMenu">
-                  <button type="button" mat-menu-item (click)="openEdit(user)">
-                    <mat-icon>edit</mat-icon>
-                    <span>Modifier</span>
-                  </button>
-                  <button type="button" mat-menu-item (click)="remove(user)">
-                    <mat-icon color="warn">delete</mat-icon>
-                    <span>Supprimer</span>
-                  </button>
-                </mat-menu>
-              </div>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <th scope="col" class="py-3 px-4">Utilisateur</th>
+              <th scope="col" class="py-3 px-4">Email</th>
+              <th scope="col" class="py-3 px-4">Rôles</th>
+              <th scope="col" class="py-3 px-4">Organisation</th>
+              <th scope="col" class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            @for (user of paginatedUsers(); track user.userId) {
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="flex items-center gap-2.5">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white text-xs font-bold shrink-0">
+                      {{ user.firstname + ' ' + user.lastname | initials }}
+                    </div>
+                    <div>
+                      <p class="font-bold text-slate-900">{{ user.firstname }} {{ user.lastname }}</p>
+                      <p class="text-[11px] text-slate-500 font-mono">{{ user.userId }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap text-slate-700 font-medium">
+                  {{ user.email }}
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    @for (role of user.roles; track role) {
+                      <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium border border-slate-300 bg-slate-100 text-slate-800">
+                        {{ roleLabel(role) }}
+                      </span>
+                    } @empty {
+                      <span class="text-slate-400 italic">Aucun rôle</span>
+                    }
+                  </div>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap text-slate-700">
+                  {{ user.organizationId || '—' }}
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      class="btn-icon"
+                      (click)="openEdit(user)"
+                      title="Modifier l'utilisateur"
+                      aria-label="Modifier l'utilisateur"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-icon-danger"
+                      (click)="remove(user)"
+                      title="Supprimer l'utilisateur"
+                      aria-label="Supprimer l'utilisateur"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
         </table>
       </div>
-      <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" showFirstLastButtons />
+
+      <!-- Pagination Footer -->
+      <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+        <span class="tabular-nums">
+          Page <strong>{{ page() }}</strong> sur <strong>{{ totalPages() }}</strong>
+          ({{ filteredUsers().length }} utilisateur(s))
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn-secondary btn-sm"
+            [disabled]="page() <= 1"
+            (click)="page.set(page() - 1)"
+          >
+            Précédent
+          </button>
+          <button
+            type="button"
+            class="btn-secondary btn-sm"
+            [disabled]="page() >= totalPages()"
+            (click)="page.set(page() + 1)"
+          >
+            Suivant
+          </button>
+        </div>
+      </div>
     </div>
   } @else {
     <app-empty-state
       icon="person_add"
       title="Aucun utilisateur"
-      message="Créez un premier utilisateur pour commencer à collaborer."
+      message="Créez un premier compte utilisateur pour votre organisation."
     >
-      <button type="button" mat-flat-button color="primary" (click)="openCreate()">
-        <mat-icon>person_add</mat-icon>
+      <button type="button" class="btn-primary" (click)="openCreate()">
+        <span class="material-symbols-outlined text-[18px]">person_add</span>
         Créer un utilisateur
       </button>
     </app-empty-state>

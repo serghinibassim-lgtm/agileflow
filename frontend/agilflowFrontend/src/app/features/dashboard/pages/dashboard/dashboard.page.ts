@@ -1,14 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatTimepickerModule } from '@angular/material/timepicker';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -36,15 +27,6 @@ const STANDUP_STORAGE_KEY = 'agileflow.standupTime';
     StatusBadgeComponent,
     RouterLink,
     ReactiveFormsModule,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatBadgeModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatTimepickerModule,
-    MatTooltipModule,
   ],
   templateUrl: './dashboard.page.html',
 })
@@ -67,7 +49,7 @@ export class DashboardPage {
   readonly recentTasks = computed(() => this.tasks().slice(-5).reverse());
 
   readonly standupForm = this.fb.group({
-    time: [this.loadStandupTime() as Date | null],
+    time: [this.loadStandupTime()],
   });
 
   readonly stats = computed(() => [
@@ -79,16 +61,14 @@ export class DashboardPage {
   ]);
 
   readonly quickActions = [
-    { icon: 'add', label: 'Créer un projet', description: 'Lancez un nouveau projet Agile.', route: '/projects' },
+    { icon: 'add', label: 'Nouveau projet', description: 'Lancez un nouveau projet Agile.', route: '/projects' },
     { icon: 'list_alt', label: 'Gérer le backlog', description: 'Priorisez les besoins du produit.', route: '/backlog' },
     { icon: 'task_alt', label: 'Suivre les tâches', description: 'Visualisez le board Kanban.', route: '/tasks' },
   ];
 
   get standupLabel(): string {
     const value = this.standupForm.controls.time.value;
-    return value
-      ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(value)
-      : 'Non défini';
+    return value || '09:30';
   }
 
   constructor() {
@@ -116,20 +96,21 @@ export class DashboardPage {
     if (!value) {
       return;
     }
-    localStorage.setItem(STANDUP_STORAGE_KEY, value.toISOString());
-    this.toast.success(`Daily standup enregistré à ${this.standupLabel}.`);
+    localStorage.setItem(STANDUP_STORAGE_KEY, value);
+    this.toast.success(`Daily standup enregistré à ${value}.`);
   }
 
-  private loadStandupTime(): Date {
+  private loadStandupTime(): string {
     const stored = localStorage.getItem(STANDUP_STORAGE_KEY);
     if (stored) {
-      const parsed = new Date(stored);
-      if (!Number.isNaN(parsed.getTime())) {
-        return parsed;
+      if (stored.includes('T')) {
+        const parsed = new Date(stored);
+        if (!Number.isNaN(parsed.getTime())) {
+          return `${String(parsed.getHours()).padStart(2, '0')}:${String(parsed.getMinutes()).padStart(2, '0')}`;
+        }
       }
+      return stored;
     }
-    const fallback = new Date();
-    fallback.setHours(9, 30, 0, 0);
-    return fallback;
+    return '09:30';
   }
 }

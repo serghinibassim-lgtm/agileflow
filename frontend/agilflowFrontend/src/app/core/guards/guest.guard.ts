@@ -6,5 +6,10 @@ export const guestGuard: CanActivateFn = () => {
   const tokenStorage = inject(TokenStorageService);
   const router = inject(Router);
 
-  return tokenStorage.isAuthenticated() ? router.createUrlTree(['/dashboard']) : true;
+  if (!tokenStorage.isAuthenticated()) {
+    return true;
+  }
+
+  const isSystemAdmin = tokenStorage.user()?.roles.includes('ADMIN_SYS') ?? false;
+  return router.createUrlTree([isSystemAdmin ? '/organizations' : '/dashboard']);
 };

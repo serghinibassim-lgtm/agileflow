@@ -1,17 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { DialogService } from '../../../../shared/services/dialog.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { RoleName } from '../../../../shared/models/enums';
 import { UserResponse } from '../../../users/models/user.model';
@@ -34,13 +27,6 @@ import { TeamService } from '../../services/team.service';
     PageHeaderComponent,
     EmptyStateComponent,
     InitialsPipe,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    MatChipsModule,
-    MatBadgeModule,
-    MatTooltipModule,
   ],
   templateUrl: './teams-list.page.html',
 })
@@ -48,7 +34,7 @@ export class TeamsListPage {
   private readonly teamService = inject(TeamService);
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(DialogService);
   private readonly confirm = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
@@ -98,9 +84,7 @@ export class TeamsListPage {
     this.dialog
       .open<TeamMembersDialogComponent, TeamMembersDialogData, boolean>(TeamMembersDialogComponent, {
         data: { team },
-        width: '620px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '600px',
       })
       .afterClosed()
       .subscribe((changed) => {
@@ -128,9 +112,7 @@ export class TeamsListPage {
     this.dialog
       .open<TeamFormComponent, TeamFormDialogData, boolean>(TeamFormComponent, {
         data: { team },
-        width: '620px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '600px',
       })
       .afterClosed()
       .subscribe((saved) => {

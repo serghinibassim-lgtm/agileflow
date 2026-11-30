@@ -1,17 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ToastService } from '../../../../core/services/toast.service';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
 import { formatDate } from '../../../../shared/utils/date.utils';
 import { AuthService } from '../../../auth/services/auth.service';
 import { BacklogItemResponse } from '../../../backlog/models/backlog.model';
@@ -36,15 +28,6 @@ export type TaskDetailAction = 'edit' | 'deleted' | 'changed';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatBadgeModule,
-    MatDividerModule,
-    MatTooltipModule,
     InitialsPipe,
     StatusBadgeComponent,
   ],
@@ -58,8 +41,8 @@ export class TaskDetailDialogComponent {
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly confirmService = inject(ConfirmService);
-  readonly data = inject<TaskDetailDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<TaskDetailDialogComponent, TaskDetailAction>);
+  readonly data = inject<TaskDetailDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<TaskDetailDialogComponent, TaskDetailAction>);
 
   readonly comments = signal<CommentResponse[]>([]);
   readonly users = signal<UserResponse[]>([]);

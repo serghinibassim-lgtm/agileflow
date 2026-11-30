@@ -1,22 +1,20 @@
 import { Injectable, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { Observable, map } from 'rxjs';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../components/confirm-dialog/confirm-dialog.component';
+import { DialogService } from './dialog.service';
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(DialogService);
 
   confirm(data: ConfirmDialogData): Observable<boolean> {
     return this.dialog
       .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
         data,
         width: '440px',
-        maxWidth: '95vw',
-        autoFocus: 'dialog',
       })
       .afterClosed()
       .pipe(map((result) => result === true));

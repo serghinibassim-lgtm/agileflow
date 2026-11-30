@@ -1,21 +1,11 @@
-import { AfterViewInit, Component, ViewChild, inject, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { ROLE_LABELS, RoleName } from '../../../../shared/models/enums';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { DialogService } from '../../../../shared/services/dialog.service';
 import {
   UserFormComponent,
   UserFormDialogData,
@@ -30,55 +20,54 @@ import { UserService } from '../../services/user.service';
     PageHeaderComponent,
     EmptyStateComponent,
     InitialsPipe,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    MatChipsModule,
-    MatTooltipModule,
   ],
   templateUrl: './users-list.page.html',
 })
-export class UsersListPage implements AfterViewInit {
+export class UsersListPage {
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(DialogService);
   private readonly confirm = inject(ConfirmService);
 
-  @ViewChild(MatSort) sort!: MatSort;
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-
   readonly users = signal<UserResponse[]>([]);
-  readonly dataSource = new MatTableDataSource<UserResponse>([]);
-  readonly displayedColumns = ['user', 'email', 'roles', 'organization', 'actions'];
-  search = '';
+  readonly search = signal<string>('');
+  readonly page = signal<number>(1);
+  readonly pageSize = signal<number>(10);
+
+  readonly filteredUsers = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) {
+      return this.users();
+    }
+    return this.users().filter((user) =>
+      `${user.firstname} ${user.lastname} ${user.email} ${user.organizationId || ''}`
+        .toLowerCase()
+        .includes(q),
+    );
+  });
+
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredUsers().length / this.pageSize())),
+  );
+
+  readonly paginatedUsers = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.filteredUsers().slice(start, start + this.pageSize());
+  });
 
   constructor() {
-    this.dataSource.filterPredicate = (user, filter) =>
-      `${user.firstname} ${user.lastname} ${user.email}`.toLowerCase().includes(filter);
     this.load();
-  }
-
-  ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
-    this.dataSource.paginator = this.paginator;
   }
 
   load(): void {
     this.userService.findAll().subscribe((users) => {
       this.users.set(users);
-      this.dataSource.data = users;
-      this.dataSource.filter = this.search.trim().toLowerCase();
     });
   }
 
   applyFilter(value: string): void {
-    this.search = value;
-    this.dataSource.filter = value.trim().toLowerCase();
+    this.search.set(value);
+    this.page.set(1);
   }
 
   roleLabel(role: string): string {
@@ -114,9 +103,7 @@ export class UsersListPage implements AfterViewInit {
     this.dialog
       .open<UserFormComponent, UserFormDialogData, boolean>(UserFormComponent, {
         data: { user },
-        width: '680px',
-        maxWidth: '95vw',
-        autoFocus: 'first-tabbable',
+        width: '640px',
       })
       .afterClosed()
       .subscribe((saved) => {

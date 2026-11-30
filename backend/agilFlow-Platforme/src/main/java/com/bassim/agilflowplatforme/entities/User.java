@@ -35,6 +35,6 @@ public class User {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false)
+    @JoinColumn(nullable = true)
     private Organization organization;
 }

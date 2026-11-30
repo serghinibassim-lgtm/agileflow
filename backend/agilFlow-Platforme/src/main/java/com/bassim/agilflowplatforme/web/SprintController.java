@@ -1,6 +1,8 @@
 package com.bassim.agilflowplatforme.web;
 
+import com.bassim.agilflowplatforme.dto.history.ActivityHistoryResponse;
 import com.bassim.agilflowplatforme.dto.sprint.CreateSprintRequest;
+import com.bassim.agilflowplatforme.dto.sprint.SprintReportResponse;
 import com.bassim.agilflowplatforme.dto.sprint.SprintResponse;
 import com.bassim.agilflowplatforme.dto.sprint.UpdateSprintRequest;
 import com.bassim.agilflowplatforme.services.SprintService;
@@ -28,6 +30,16 @@ public class SprintController {
     @GetMapping("/{id}")
     public SprintResponse getById(@PathVariable UUID id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<ActivityHistoryResponse> getHistory(@PathVariable UUID id) {
+        return service.getHistory(id);
+    }
+
+    @GetMapping("/{id}/report")
+    public SprintReportResponse getReport(@PathVariable UUID id) {
+        return service.getReport(id);
     }
 
     @PostMapping

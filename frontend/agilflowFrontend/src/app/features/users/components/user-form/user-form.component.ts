@@ -1,15 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { ToastService } from '../../../../core/services/toast.service';
+import { AuthService } from '../../../auth/services/auth.service';
 import { ROLE_LABELS, RoleName } from '../../../../shared/models/enums';
+import { DIALOG_DATA, DialogRef } from '../../../../shared/services/dialog.service';
 import { OrganizationResponse } from '../../../organizations/models/organization.model';
 import { OrganizationService } from '../../../organizations/services/organization.service';
 import { RoleResponse } from '../../models/role.model';
@@ -24,17 +18,7 @@ export interface UserFormDialogData {
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatProgressSpinnerModule,
-  ],
+  imports: [ReactiveFormsModule],
   templateUrl: './user-form.component.html',
 })
 export class UserFormComponent {
@@ -42,14 +26,24 @@ export class UserFormComponent {
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly organizationService = inject(OrganizationService);
+  private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
-  readonly data = inject<UserFormDialogData>(MAT_DIALOG_DATA);
-  readonly dialogRef = inject(MatDialogRef<UserFormComponent, boolean>);
+
+  readonly data = inject<UserFormDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject(DialogRef<UserFormComponent, boolean>);
 
   organizations: OrganizationResponse[] = [];
   roles: RoleResponse[] = [];
   selectedRoleIds = new Set<string>();
   saving = false;
+
+  get currentOrganizationId(): string | null {
+    return this.auth.user()?.organizationId ?? null;
+  }
+
+  get isOrgScoped(): boolean {
+    return !!this.currentOrganizationId;
+  }
 
   readonly form = this.fb.group({
     firstname: ['', [Validators.required]],
@@ -60,7 +54,13 @@ export class UserFormComponent {
   });
 
   constructor() {
-    this.organizationService.findAll().subscribe((organizations) => (this.organizations = organizations));
+    this.organizationService.findAll().subscribe((organizations) => {
+      if (this.isOrgScoped) {
+        this.organizations = organizations.filter((o) => o.id === this.currentOrganizationId);
+      } else {
+        this.organizations = organizations;
+      }
+    });
     this.roleService.findAll().subscribe((roles) => {
       this.roles = roles;
       this.applySelectedRoles();
@@ -76,7 +76,8 @@ export class UserFormComponent {
     return ROLE_LABELS[role] ?? role;
   }
 
-  toggleRole(roleId: string, checked: boolean): void {
+  toggleRole(roleId: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
     if (checked) {
       this.selectedRoleIds.add(roleId);
     } else {
@@ -99,7 +100,7 @@ export class UserFormComponent {
           firstname: value.firstname ?? '',
           lastname: value.lastname ?? '',
           email: value.email ?? '',
-          organizationId: value.organizationId || null,
+          organizationId: this.currentOrganizationId ?? (value.organizationId || null),
           roleIds,
         })
       : this.userService.create({
@@ -107,7 +108,7 @@ export class UserFormComponent {
           lastname: value.lastname ?? '',
           email: value.email ?? '',
           password: value.password ?? '',
-          organizationId: value.organizationId || null,
+          organizationId: this.currentOrganizationId ?? (value.organizationId || null),
           roleIds,
         });
 
@@ -133,7 +134,13 @@ export class UserFormComponent {
       this.form.controls.password.clearValidators();
       this.form.controls.password.updateValueAndValidity();
     } else {
-      this.form.reset({ firstname: '', lastname: '', email: '', password: '', organizationId: '' });
+      this.form.reset({
+        firstname: '',
+        lastname: '',
+        email: '',
+        password: '',
+        organizationId: this.currentOrganizationId ?? '',
+      });
       this.form.controls.password.setValidators([Validators.required, Validators.minLength(4)]);
       this.form.controls.password.updateValueAndValidity();
     }

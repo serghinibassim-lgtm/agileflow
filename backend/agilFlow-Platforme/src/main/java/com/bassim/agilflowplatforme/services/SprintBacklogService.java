@@ -5,6 +5,8 @@ import com.bassim.agilflowplatforme.dto.sprintbacklog.SprintBacklogItemResponse;
 import com.bassim.agilflowplatforme.entities.ProductBacklogItem;
 import com.bassim.agilflowplatforme.entities.Sprint;
 import com.bassim.agilflowplatforme.entities.SprintBacklogItem;
+import com.bassim.agilflowplatforme.entities.User;
+import com.bassim.agilflowplatforme.enums.RoleName;
 import com.bassim.agilflowplatforme.exception.ResourceNotFoundException;
 import com.bassim.agilflowplatforme.mappers.SprintBacklogItemMapper;
 import com.bassim.agilflowplatforme.repositories.ProductBacklogItemRepository;
@@ -23,15 +25,20 @@ public class SprintBacklogService {
     private final SprintBacklogItemRepository repository;
     private final SprintRepository sprintRepository;
     private final ProductBacklogItemRepository backlogItemRepository;
+    private final UserService userService;
 
-    public SprintBacklogService(SprintBacklogItemRepository repository, SprintRepository sprintRepository, ProductBacklogItemRepository backlogItemRepository) {
+    public SprintBacklogService(SprintBacklogItemRepository repository, SprintRepository sprintRepository, ProductBacklogItemRepository backlogItemRepository, UserService userService) {
         this.repository = repository;
         this.sprintRepository = sprintRepository;
         this.backlogItemRepository = backlogItemRepository;
+        this.userService = userService;
     }
 
     public List<SprintBacklogItemResponse> findAll() {
+        User currentUser = userService.getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
         return repository.findAll().stream()
+                .filter(sbi -> adminSys || (currentUser != null && currentUser.getOrganization() != null && sbi.getSprint() != null && sbi.getSprint().getProject() != null && sbi.getSprint().getProject().getOrganization() != null && currentUser.getOrganization().getId().equals(sbi.getSprint().getProject().getOrganization().getId())))
                 .map(SprintBacklogItemMapper::toResponse)
                 .toList();
     }
@@ -39,6 +46,11 @@ public class SprintBacklogService {
     public SprintBacklogItemResponse findById(UUID id) {
         SprintBacklogItem sbi = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("SprintBacklogItem not found with id: " + id));
+        User currentUser = userService.getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
+        if (!adminSys && currentUser != null && currentUser.getOrganization() != null && sbi.getSprint() != null && sbi.getSprint().getProject() != null && sbi.getSprint().getProject().getOrganization() != null && !currentUser.getOrganization().getId().equals(sbi.getSprint().getProject().getOrganization().getId())) {
+            throw new ResourceNotFoundException("SprintBacklogItem not found with id: " + id);
+        }
         return SprintBacklogItemMapper.toResponse(sbi);
     }
 
@@ -47,6 +59,11 @@ public class SprintBacklogService {
         if (request.sprintId() != null) {
             Sprint sprint = sprintRepository.findById(request.sprintId())
                     .orElseThrow(() -> new ResourceNotFoundException("Sprint not found with id: " + request.sprintId()));
+            User currentUser = userService.getCurrentUser();
+            boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
+            if (!adminSys && currentUser != null && currentUser.getOrganization() != null && sprint.getProject() != null && sprint.getProject().getOrganization() != null && !currentUser.getOrganization().getId().equals(sprint.getProject().getOrganization().getId())) {
+                throw new ResourceNotFoundException("Sprint not found with id: " + request.sprintId());
+            }
             sbi.setSprint(sprint);
         }
         if (request.backlogItemId() != null) {

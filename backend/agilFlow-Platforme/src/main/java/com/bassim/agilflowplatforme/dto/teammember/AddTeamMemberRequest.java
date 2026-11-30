@@ -7,5 +7,6 @@ import java.util.UUID;
 
 public record AddTeamMemberRequest(
         @NotBlank String userId,
-        @NotNull UUID teamId
+        @NotNull UUID teamId,
+        String responsibility
 ) {}
