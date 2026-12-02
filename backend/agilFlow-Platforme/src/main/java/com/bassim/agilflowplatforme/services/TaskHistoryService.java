@@ -35,6 +35,12 @@ public class TaskHistoryService {
                 .toList();
     }
 
+    public List<TaskHistoryResponse> findByTaskId(UUID taskId) {
+        return findAll().stream()
+                .filter(th -> th.taskId() != null && th.taskId().equals(taskId))
+                .toList();
+    }
+
     public TaskHistoryResponse findById(UUID id) {
         TaskHistory t = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("TaskHistory not found with id: " + id));

@@ -3,6 +3,7 @@ package com.bassim.agilflowplatforme.web;
 import com.bassim.agilflowplatforme.dto.task.CreateTaskRequest;
 import com.bassim.agilflowplatforme.dto.task.TaskResponse;
 import com.bassim.agilflowplatforme.dto.task.UpdateTaskRequest;
+import com.bassim.agilflowplatforme.enums.TaskStatus;
 import com.bassim.agilflowplatforme.services.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +22,9 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<TaskResponse> getAll() {
-        return service.findAll();
+    public List<TaskResponse> getAll(@RequestParam(required = false) UUID assignedTo,
+                                     @RequestParam(required = false) TaskStatus status) {
+        return service.findAll(assignedTo, status);
     }
 
     @GetMapping("/{id}")

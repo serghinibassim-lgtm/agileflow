@@ -7,6 +7,7 @@ import com.bassim.agilflowplatforme.entities.SprintBacklogItem;
 import com.bassim.agilflowplatforme.entities.Task;
 import com.bassim.agilflowplatforme.entities.User;
 import com.bassim.agilflowplatforme.enums.RoleName;
+import com.bassim.agilflowplatforme.enums.TaskStatus;
 import com.bassim.agilflowplatforme.exception.ResourceNotFoundException;
 import com.bassim.agilflowplatforme.mappers.TaskMapper;
 import com.bassim.agilflowplatforme.repositories.SprintBacklogItemRepository;
@@ -35,10 +36,16 @@ public class TaskService {
     }
 
     public List<TaskResponse> findAll() {
+        return findAll(null, null);
+    }
+
+    public List<TaskResponse> findAll(UUID assignedToId, TaskStatus status) {
         User currentUser = userService.getCurrentUser();
         boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
         return taskRepository.findAll().stream()
                 .filter(t -> adminSys || (currentUser != null && currentUser.getOrganization() != null && t.getSprintBacklogItem() != null && t.getSprintBacklogItem().getSprint() != null && t.getSprintBacklogItem().getSprint().getProject() != null && t.getSprintBacklogItem().getSprint().getProject().getOrganization() != null && currentUser.getOrganization().getId().equals(t.getSprintBacklogItem().getSprint().getProject().getOrganization().getId())))
+                .filter(t -> assignedToId == null || (t.getAssignedTo() != null && assignedToId.toString().equals(t.getAssignedTo().getUser_id())))
+                .filter(t -> status == null || status.equals(t.getStatus()))
                 .map(TaskMapper::toResponse)
                 .toList();
     }

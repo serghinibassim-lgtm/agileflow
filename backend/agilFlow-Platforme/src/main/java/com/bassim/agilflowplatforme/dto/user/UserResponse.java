@@ -9,5 +9,6 @@ public record UserResponse(
         String lastname,
         String email,
         UUID organizationId,
-        Set<String> roles
+        Set<String> roles,
+        String profilePhoto
 ) {}

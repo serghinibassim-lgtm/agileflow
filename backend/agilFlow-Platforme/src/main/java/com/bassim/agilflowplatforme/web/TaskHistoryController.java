@@ -27,6 +27,11 @@ public class TaskHistoryController {
         return service.findById(id);
     }
 
+    @GetMapping("/task/{taskId}")
+    public List<TaskHistoryResponse> getByTask(@PathVariable UUID taskId) {
+        return service.findByTaskId(taskId);
+    }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable UUID id) {
         service.deleteById(id);

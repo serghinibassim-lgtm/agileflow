@@ -3,6 +3,8 @@ package com.bassim.agilflowplatforme.entities;
 import com.bassim.agilflowplatforme.enums.ProjectStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import java.util.ArrayList;
@@ -52,19 +54,26 @@ public class Project {
     private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false)
+    @JoinColumn(name = "organization_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Organization organization;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn
+    @JoinColumn(name = "product_owner_id")
     private User productOwner;
 
     @ManyToMany
     @JoinTable(name = "project_teams",
             joinColumns = @JoinColumn(name = "project_id"),
             inverseJoinColumns = @JoinColumn(name = "team_id"))
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private List<Team> teams = new ArrayList<>();
 
     @Column
     private Boolean archived = false;
+
+    @Column(nullable = false)
+    private boolean deleted = false;
+
+    private java.time.LocalDateTime deletedAt;
 }

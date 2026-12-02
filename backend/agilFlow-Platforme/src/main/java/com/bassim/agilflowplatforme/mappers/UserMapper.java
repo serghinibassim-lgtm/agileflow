@@ -33,6 +33,6 @@ public class UserMapper {
         Set<String> roles = user.getRoles() == null ? new HashSet<>() :
                 user.getRoles().stream().map(r -> r.getRole().name()).collect(java.util.stream.Collectors.toSet());
         UUID orgId = user.getOrganization() == null ? null : user.getOrganization().getId();
-        return new UserResponse(user.getUser_id(), user.getFirstname(), user.getLastname(), user.getEmail(), orgId, roles);
+        return new UserResponse(user.getUser_id(), user.getFirstname(), user.getLastname(), user.getEmail(), orgId, roles, user.getProfilePhoto());
     }
 }

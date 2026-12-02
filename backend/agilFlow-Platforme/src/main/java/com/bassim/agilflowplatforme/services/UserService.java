@@ -2,6 +2,8 @@ package com.bassim.agilflowplatforme.services;
 
 import com.bassim.agilflowplatforme.dto.user.CreateUserRequest;
 import com.bassim.agilflowplatforme.dto.user.UpdateUserRequest;
+import com.bassim.agilflowplatforme.dto.user.UpdateProfileRequest;
+import com.bassim.agilflowplatforme.dto.user.ChangePasswordRequest;
 import com.bassim.agilflowplatforme.dto.user.UserResponse;
 import com.bassim.agilflowplatforme.entities.Organization;
 import com.bassim.agilflowplatforme.entities.Role;
@@ -16,6 +18,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,6 +75,14 @@ public class UserService {
             return null;
         }
         return userRepository.findByEmail(authentication.getName());
+    }
+
+    public UserResponse getCurrentUserResponse() {
+        User user = getCurrentUser();
+        if (user == null) {
+            throw new ResourceNotFoundException("Current user not found");
+        }
+        return UserMapper.toResponse(user);
     }
 
     public List<UserResponse> findAll() {
@@ -138,10 +150,60 @@ public class UserService {
         return UserMapper.toResponse(userRepository.save(user));
     }
 
-    public void deleteById(String id) {
-        if (!userRepository.existsById(id)) {
+    public UserResponse updateProfile(String id, UpdateProfileRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        User currentUser = getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
+        boolean adminOrg = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_ORGANISATION);
+        boolean isSelf = currentUser != null && currentUser.getUser_id().equals(id);
+        if (!adminSys && !adminOrg && !isSelf) {
             throw new ResourceNotFoundException("User not found with id: " + id);
         }
-        userRepository.deleteById(id);
+        // admin org cannot edit users outside org
+        if (adminOrg && !adminSys && !isSelf && currentUser.getOrganization() != null && user.getOrganization() != null
+                && !currentUser.getOrganization().getId().equals(user.getOrganization().getId())) {
+            throw new ResourceNotFoundException("User not found with id: " + id);
+        }
+        user.setFirstname(request.firstname());
+        user.setLastname(request.lastname());
+        user.setEmail(request.email());
+        if (request.profilePhoto() != null) {
+            user.setProfilePhoto(request.profilePhoto());
+        }
+        return UserMapper.toResponse(userRepository.save(user));
+    }
+
+    public void changePassword(String id, ChangePasswordRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        User currentUser = getCurrentUser();
+        boolean adminSys = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_SYS);
+        boolean adminOrg = currentUser != null && currentUser.getRoles().stream().anyMatch(r -> r.getRole() == RoleName.ADMIN_ORGANISATION);
+        boolean isSelf = currentUser != null && currentUser.getUser_id().equals(id);
+        boolean adminOverride = (adminSys || adminOrg) && !isSelf;
+
+        if (!adminSys && !adminOrg && !isSelf) {
+            throw new ResourceNotFoundException("User not found with id: " + id);
+        }
+        if (adminOrg && !adminSys && !isSelf && currentUser.getOrganization() != null && user.getOrganization() != null
+                && !currentUser.getOrganization().getId().equals(user.getOrganization().getId())) {
+            throw new ResourceNotFoundException("User not found with id: " + id);
+        }
+
+        if (!adminOverride) {
+            if (request.oldPassword() == null || !passwordEncoder.matches(request.oldPassword(), user.getPassword())) {
+                throw new IllegalArgumentException("Ancien mot de passe incorrect.");
+            }
+        }
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+    }
+
+    public void deleteById(String id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+
+        userRepository.delete(user);
     }
 }
