@@ -24,13 +24,19 @@ export class OrganizationsListPage {
   private readonly confirm = inject(ConfirmService);
 
   readonly organizations = signal<OrganizationResponse[]>([]);
+  readonly loading = signal(true);
 
   constructor() {
     this.load();
   }
 
   load(): void {
-    this.organizationService.findAll().subscribe((organizations) => this.organizations.set(organizations));
+    this.loading.set(true);
+    this.organizationService.findAll().subscribe({
+      next: (organizations) => this.organizations.set(organizations),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
+    });
   }
 
   openCreate(): void {

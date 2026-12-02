@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
@@ -20,6 +21,7 @@ import { UserService } from '../../services/user.service';
     PageHeaderComponent,
     EmptyStateComponent,
     InitialsPipe,
+    RouterLink,
   ],
   templateUrl: './users-list.page.html',
 })
@@ -30,6 +32,7 @@ export class UsersListPage {
   private readonly confirm = inject(ConfirmService);
 
   readonly users = signal<UserResponse[]>([]);
+  readonly loading = signal(true);
   readonly search = signal<string>('');
   readonly page = signal<number>(1);
   readonly pageSize = signal<number>(10);
@@ -60,8 +63,11 @@ export class UsersListPage {
   }
 
   load(): void {
-    this.userService.findAll().subscribe((users) => {
-      this.users.set(users);
+    this.loading.set(true);
+    this.userService.findAll().subscribe({
+      next: (users) => this.users.set(users),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
     });
   }
 

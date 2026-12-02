@@ -46,6 +46,7 @@ export class TeamsListPage {
   );
 
   readonly teams = signal<TeamResponse[]>([]);
+  readonly loading = signal(true);
   readonly members = signal<TeamMemberResponse[]>([]);
   readonly users = signal<UserResponse[]>([]);
 
@@ -55,7 +56,12 @@ export class TeamsListPage {
   }
 
   load(): void {
-    this.teamService.findAll().subscribe((teams) => this.teams.set(teams));
+    this.loading.set(true);
+    this.teamService.findAll().subscribe({
+      next: (teams) => this.teams.set(teams),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
+    });
     this.teamService.findMembers().subscribe((members) => this.members.set(members));
   }
 
@@ -70,6 +76,11 @@ export class TeamsListPage {
   userName(userId: string): string {
     const user = this.users().find((item) => item.userId === userId);
     return user ? `${user.firstname} ${user.lastname}` : userId;
+  }
+
+  userPhoto(userId: string): string | null {
+    const user = this.users().find((item) => item.userId === userId);
+    return user?.profilePhoto ?? null;
   }
 
   openCreate(): void {

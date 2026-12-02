@@ -14,7 +14,7 @@ import { UserResponse } from '../../../users/models/user.model';
 import { UserService } from '../../../users/services/user.service';
 import { RoleName } from '../../../../shared/models/enums';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
-import { CommentResponse, TaskResponse } from '../../models/task.model';
+import { CommentResponse, TaskHistoryResponse, TaskResponse } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
 
 export interface TaskDetailDialogData {
@@ -45,6 +45,7 @@ export class TaskDetailDialogComponent {
   readonly dialogRef = inject(DialogRef<TaskDetailDialogComponent, TaskDetailAction>);
 
   readonly comments = signal<CommentResponse[]>([]);
+  readonly history = signal<TaskHistoryResponse[]>([]);
   readonly users = signal<UserResponse[]>([]);
   readonly sprintItems = signal<SprintBacklogItemResponse[]>([]);
   readonly backlogItems = signal<BacklogItemResponse[]>([]);
@@ -93,6 +94,7 @@ export class TaskDetailDialogComponent {
     this.sprintService.findSprintBacklogItems().subscribe((items) => this.sprintItems.set(items));
     this.backlogService.findAll().subscribe((items) => this.backlogItems.set(items));
     this.loadComments();
+    this.loadHistory();
   }
 
   userName(userId: string | null): string {
@@ -101,6 +103,11 @@ export class TaskDetailDialogComponent {
     }
     const user = this.users().find((item) => item.userId === userId);
     return user ? `${user.firstname} ${user.lastname}` : userId;
+  }
+
+  userPhoto(userId: string | null): string | null {
+    if (!userId) return null;
+    return this.users().find((item) => item.userId === userId)?.profilePhoto ?? null;
   }
 
   dueDateLabel(): string {
@@ -168,5 +175,9 @@ export class TaskDetailDialogComponent {
 
   private loadComments(): void {
     this.taskService.findComments().subscribe((comments) => this.comments.set(comments));
+  }
+
+  private loadHistory(): void {
+    this.taskService.findTaskHistory(this.task.id).subscribe((history) => this.history.set(history));
   }
 }

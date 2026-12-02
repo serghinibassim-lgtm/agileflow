@@ -6,7 +6,7 @@
         [value]="search()"
         (input)="applyFilter($any($event.target).value)"
         placeholder="Rechercher un utilisateur..."
-        class="form-input text-xs pl-8"
+        class="form-input text-sm pl-8"
       />
       <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-[16px] text-slate-400 pointer-events-none">
         search
@@ -19,13 +19,19 @@
     </button>
   </app-page-header>
 
-  @if (filteredUsers().length) {
+  @if (loading()) {
+    <div class="af-card p-5 space-y-3">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="af-skeleton h-8 w-full"></div>
+      }
+    </div>
+  } @else if (filteredUsers().length) {
     <!-- Table Container -->
     <div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
               <th scope="col" class="py-3 px-4">Utilisateur</th>
               <th scope="col" class="py-3 px-4">Email</th>
               <th scope="col" class="py-3 px-4">Rôles</th>
@@ -33,17 +39,21 @@
               <th scope="col" class="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-xs">
+          <tbody class="divide-y divide-slate-100 text-sm">
             @for (user of paginatedUsers(); track user.userId) {
               <tr class="hover:bg-slate-50 transition-colors">
                 <td class="py-3.5 px-4 whitespace-nowrap">
                   <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white text-xs font-bold shrink-0">
-                      {{ user.firstname + ' ' + user.lastname | initials }}
-                    </div>
+                    @if (user.profilePhoto) {
+                      <img [src]="user.profilePhoto" alt="Photo" class="h-8 w-8 rounded-full object-cover border border-slate-200 shrink-0" />
+                    } @else {
+                      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-white text-xs font-bold shrink-0">
+                        {{ user.firstname + ' ' + user.lastname | initials }}
+                      </div>
+                    }
                     <div>
                       <p class="font-bold text-slate-900">{{ user.firstname }} {{ user.lastname }}</p>
-                      <p class="text-[11px] text-slate-500 font-mono">{{ user.userId }}</p>
+                      <p class="text-xs text-slate-500 font-mono">{{ user.userId }}</p>
                     </div>
                   </div>
                 </td>
@@ -53,11 +63,11 @@
                 <td class="py-3.5 px-4">
                   <div class="flex flex-wrap gap-1.5">
                     @for (role of user.roles; track role) {
-                      <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium border border-slate-300 bg-slate-100 text-slate-800">
+                      <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border border-slate-300 bg-slate-100 text-slate-800">
                         {{ roleLabel(role) }}
                       </span>
                     } @empty {
-                      <span class="text-slate-400 italic">Aucun rôle</span>
+                      <span class="text-slate-500 italic">Aucun rôle</span>
                     }
                   </div>
                 </td>
@@ -66,6 +76,14 @@
                 </td>
                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
                   <div class="flex items-center justify-end gap-1.5">
+                    <a
+                      [routerLink]="['/users', user.userId, 'profile']"
+                      class="btn-icon"
+                      title="Voir le profil"
+                      aria-label="Voir le profil"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">person</span>
+                    </a>
                     <button
                       type="button"
                       class="btn-icon"
@@ -93,7 +111,7 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+      <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
         <span class="tabular-nums">
           Page <strong>{{ page() }}</strong> sur <strong>{{ totalPages() }}</strong>
           ({{ filteredUsers().length }} utilisateur(s))

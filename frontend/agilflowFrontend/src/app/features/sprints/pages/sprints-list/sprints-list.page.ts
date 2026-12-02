@@ -4,11 +4,11 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { AuthService } from '../../../auth/services/auth.service';
-import { RoleName } from '../../../../shared/models/enums';
+import { RoleName, SprintStatus } from '../../../../shared/models/enums';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { DialogService } from '../../../../shared/services/dialog.service';
-import { formatDate } from '../../../../shared/utils/date.utils';
+import { computeDateProgress, formatDate, isPastDate } from '../../../../shared/utils/date.utils';
 import { ProjectHistoryDialogComponent, ProjectHistoryDialogData } from '../../../projects/components/project-history-dialog/project-history-dialog.component';
 import { ProjectResponse } from '../../../projects/models/project.model';
 import { ProjectService } from '../../../projects/services/project.service';
@@ -63,6 +63,7 @@ export class SprintsListPage {
   );
 
   readonly sprints = signal<SprintResponse[]>([]);
+  readonly loading = signal(true);
   readonly projects = signal<ProjectResponse[]>([]);
   readonly sprintItems = signal<SprintBacklogItemResponse[]>([]);
   projectFilter = this.route.snapshot.queryParamMap.get('projectId') ?? '';
@@ -78,7 +79,12 @@ export class SprintsListPage {
   }
 
   load(): void {
-    this.sprintService.findAll().subscribe((sprints) => this.sprints.set(sprints));
+    this.loading.set(true);
+    this.sprintService.findAll().subscribe({
+      next: (sprints) => this.sprints.set(sprints),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
+    });
     this.sprintService.findSprintBacklogItems().subscribe((items) => this.sprintItems.set(items));
   }
 
@@ -92,6 +98,14 @@ export class SprintsListPage {
 
   dateLabel(value: string | null): string {
     return formatDate(value);
+  }
+
+  sprintProgress(sprint: SprintResponse): number | null {
+    return computeDateProgress(sprint.startDate, sprint.endDate);
+  }
+
+  isSprintOverdue(sprint: SprintResponse): boolean {
+    return sprint.status === SprintStatus.ACTIVE && isPastDate(sprint.endDate);
   }
 
   openCreate(): void {

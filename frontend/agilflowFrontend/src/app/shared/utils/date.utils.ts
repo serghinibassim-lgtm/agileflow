@@ -34,3 +34,31 @@ export function formatDate(value: string | Date | null | undefined): string {
     ? new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }).format(date)
     : '—';
 }
+
+/** Computes elapsed percentage (0–100) between a start and end ISO date relative to today. */
+export function computeDateProgress(
+  start: string | null | undefined,
+  end: string | null | undefined,
+): number | null {
+  const startDate = parseIsoDate(start);
+  const endDate = parseIsoDate(end);
+  if (!startDate || !endDate || endDate.getTime() <= startDate.getTime()) {
+    return null;
+  }
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const total = endDate.getTime() - startDate.getTime();
+  const elapsed = today - startDate.getTime();
+  return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
+}
+
+/** Returns true if the given ISO date is strictly before today. */
+export function isPastDate(value: string | null | undefined): boolean {
+  const date = parseIsoDate(value);
+  if (!date) {
+    return false;
+  }
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return date.getTime() < today;
+}

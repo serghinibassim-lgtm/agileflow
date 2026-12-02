@@ -10,24 +10,24 @@ export interface SprintReportDialogData {
   selector: 'app-sprint-report-dialog',
   standalone: true,
   template: `
-    <div class="p-6 space-y-3 max-h-[70vh] overflow-y-auto">
-      <h2 class="text-base font-bold text-slate-900">Rapport – {{ data.report.sprintName }}</h2>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <div><span class="font-semibold">Objectif :</span> {{ data.report.goal || '—' }}</div>
-        <div><span class="font-semibold">Équipe :</span> {{ data.report.teamName || '—' }}</div>
-        <div><span class="font-semibold">Début :</span> {{ data.report.startDate }}</div>
-        <div><span class="font-semibold">Fin :</span> {{ data.report.endDate }}</div>
-        <div><span class="font-semibold">Statut :</span> {{ data.report.status }}</div>
-        <div><span class="font-semibold">Tâches :</span> {{ data.report.totalTasks }}</div>
-        <div><span class="font-semibold">À faire :</span> {{ data.report.todoTasks }}</div>
-        <div><span class="font-semibold">En cours :</span> {{ data.report.inProgressTasks }}</div>
-        <div><span class="font-semibold">En revue :</span> {{ data.report.inReviewTasks }}</div>
-        <div><span class="font-semibold">Terminées :</span> {{ data.report.doneTasks }}</div>
-        <div><span class="font-semibold">Bloquées :</span> {{ data.report.blockedTasks }}</div>
-        <div><span class="font-semibold">Points planifiés :</span> {{ data.report.plannedStoryPoints }}</div>
-        <div><span class="font-semibold">Points terminés :</span> {{ data.report.completedStoryPoints }}</div>
+    <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+      <h2 class="text-lg font-bold text-slate-900">Rapport – {{ data.report.sprintName }}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Objectif :</span> {{ data.report.goal || '—' }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Équipe :</span> {{ data.report.teamName || '—' }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Début :</span> {{ data.report.startDate }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Fin :</span> {{ data.report.endDate }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Statut :</span> {{ data.report.status }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Tâches :</span> {{ data.report.totalTasks }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">À faire :</span> {{ data.report.todoTasks }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">En cours :</span> {{ data.report.inProgressTasks }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">En revue :</span> {{ data.report.inReviewTasks }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Terminées :</span> {{ data.report.doneTasks }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Bloquées :</span> {{ data.report.blockedTasks }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Points planifiés :</span> {{ data.report.plannedStoryPoints }}</div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-semibold text-slate-700">Points terminés :</span> {{ data.report.completedStoryPoints }}</div>
       </div>
-      <div class="flex justify-end">
+      <div class="flex justify-end pt-2">
         <button type="button" class="btn-secondary" (click)="dialogRef.close()">Fermer</button>
       </div>
     </div>

@@ -3,7 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
+  ChangePasswordRequest,
   CreateUserRequest,
+  UpdateProfileRequest,
   UpdateUserRequest,
   UserResponse,
 } from '../models/user.model';
@@ -27,6 +29,18 @@ export class UserService {
 
   update(id: string, request: UpdateUserRequest): Observable<UserResponse> {
     return this.http.put<UserResponse>(`${this.apiUrl}/${id}`, request);
+  }
+
+  getCurrentUser(): Observable<UserResponse> {
+    return this.http.get<UserResponse>(`${this.apiUrl}/me`);
+  }
+
+  updateProfile(id: string, request: UpdateProfileRequest): Observable<UserResponse> {
+    return this.http.put<UserResponse>(`${this.apiUrl}/${id}/profile`, request);
+  }
+
+  changePassword(id: string, request: ChangePasswordRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/password`, request);
   }
 
   delete(id: string): Observable<void> {

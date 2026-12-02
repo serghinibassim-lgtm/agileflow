@@ -1,11 +1,13 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { TaskPriority, TaskStatus } from '../../../shared/models/enums';
 import {
   CommentResponse,
   CreateCommentRequest,
   CreateTaskRequest,
+  TaskHistoryResponse,
   TaskResponse,
   UpdateTaskRequest,
 } from '../models/task.model';
@@ -16,8 +18,19 @@ export class TaskService {
   private readonly apiUrl = `${environment.apiUrl}/tasks`;
   private readonly commentsUrl = `${environment.apiUrl}/comments`;
 
-  findAll(): Observable<TaskResponse[]> {
-    return this.http.get<TaskResponse[]>(this.apiUrl);
+  findAll(assignedTo?: string | null, status?: TaskStatus | null): Observable<TaskResponse[]> {
+    let params = new HttpParams();
+    if (assignedTo) {
+      params = params.set('assignedTo', assignedTo);
+    }
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<TaskResponse[]>(this.apiUrl, { params });
+  }
+
+  findTaskHistory(taskId: string): Observable<TaskHistoryResponse[]> {
+    return this.http.get<TaskHistoryResponse[]>(`${environment.apiUrl}/task-history/task/${taskId}`);
   }
 
   findById(id: string): Observable<TaskResponse> {

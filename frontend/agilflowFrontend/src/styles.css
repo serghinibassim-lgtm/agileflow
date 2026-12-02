@@ -1,15 +1,65 @@
 @import 'tailwindcss';
 
+/* ==========================================================================
+   AgileFlow Design System Tokens & Reusable Utilities
+   ========================================================================== */
 :root {
+  /* Surfaces */
   --bg-page: #f8fafc;
   --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+
+  /* Typography */
   --text-main: #0f172a;
+  --text-secondary: #334155;
   --text-muted: #475569;
+
+  /* Borders */
   --border-color: #e2e8f0;
-  --color-accent: #dc2626;
-  --color-accent-hover: #b91c1c;
-  --color-accent-subtle: #fef2f2;
-  --color-accent-border: #fecaca;
+  --border-strong: #cbd5e1;
+
+  /* Brand / Primary */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-active: #3730a3;
+  --color-primary-subtle: #eef2ff;
+  --color-primary-border: #c7d2fe;
+
+  /* Neutral */
+  --color-neutral: #64748b;
+  --color-neutral-subtle: #f1f5f9;
+  --color-neutral-border: #cbd5e1;
+
+  /* Semantic Status Colors */
+  --color-success: #16a34a;
+  --color-success-hover: #15803d;
+  --color-success-subtle: #f0fdf4;
+  --color-success-border: #bbf7d0;
+
+  --color-info: #2563eb;
+  --color-info-subtle: #eff6ff;
+  --color-info-border: #bfdbfe;
+
+  --color-warning: #d97706;
+  --color-warning-subtle: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-subtle: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  --color-review: #9333ea;
+  --color-review-subtle: #faf5ff;
+  --color-review-border: #e9d5ff;
+
+  /* Elevation & Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
 }
 
 @layer base {
@@ -22,8 +72,10 @@
     margin: 0;
     background-color: var(--bg-page);
     color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.5;
     font-family:
-      Inter,
+      'Inter',
       ui-sans-serif,
       system-ui,
       -apple-system,
@@ -40,12 +92,12 @@
   }
 
   ::selection {
-    background-color: #fee2e2;
-    color: #991b1b;
+    background-color: #e0e7ff;
+    color: #3730a3;
   }
 }
 
-/* Material Icons Outlined baseline alignment */
+/* Material Symbols baseline alignment */
 .material-symbols-outlined,
 .material-icons,
 .mat-icon {
@@ -66,41 +118,51 @@
 }
 
 /* --------------------------------------------------------------------------
-   School Manager Design System Utilities
+   Buttons
    -------------------------------------------------------------------------- */
-
-/* Buttons */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5625rem 1rem;
   font-size: 0.875rem;
-  font-weight: 500;
-  border-radius: 0.375rem;
-  background-color: #0f172a;
+  font-weight: 600;
+  line-height: 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
   color: #ffffff;
-  border: 1px solid #0f172a;
+  border: 1px solid var(--color-primary);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  transform: translateY(0.5px);
 }
 
 .btn-primary:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-primary);
 }
 
 .btn-primary:disabled {
-  background-color: #e2e8f0;
-  border-color: #e2e8f0;
-  color: #64748b;
+  background-color: #c7d2fe;
+  border-color: #c7d2fe;
+  color: #ffffff;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -108,26 +170,35 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5625rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  border-radius: 0.375rem;
+  line-height: 1.25rem;
+  border-radius: var(--radius-md);
   background-color: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #ffffff;
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: var(--text-main);
+}
+
+.btn-secondary:active:not(:disabled) {
+  background-color: #f1f5f9;
 }
 
 .btn-secondary:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-primary);
 }
 
 .btn-secondary:disabled {
@@ -135,6 +206,36 @@
   border-color: #e2e8f0;
   color: #94a3b8;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.btn-ghost:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-primary);
 }
 
 .btn-danger {
@@ -142,63 +243,72 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5625rem 1rem;
   font-size: 0.875rem;
-  font-weight: 500;
-  border-radius: 0.375rem;
-  background-color: var(--color-accent);
+  font-weight: 600;
+  line-height: 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger);
   color: #ffffff;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-danger);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
 }
 
 .btn-danger:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-danger);
 }
 
 .btn-danger:disabled {
   background-color: #fca5a5;
   border-color: #fca5a5;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .btn-sm {
-  padding: 0.25rem 0.625rem;
-  font-size: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 
 /* Icon Buttons */
 .btn-icon {
-  width: 2rem;
-  height: 2rem;
-  min-width: 2rem;
-  border-radius: 0.25rem;
-  border: 1px solid #cbd5e1;
+  width: 2.125rem;
+  height: 2.125rem;
+  min-width: 2.125rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
   background-color: #ffffff;
-  color: #334155;
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-icon:hover:not(:disabled) {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #ffffff;
+  background-color: var(--color-primary-subtle);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
 }
 
 .btn-icon:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-primary);
 }
 
 .btn-icon:disabled {
@@ -209,58 +319,88 @@
 }
 
 .btn-icon-danger {
-  width: 2rem;
-  height: 2rem;
-  min-width: 2rem;
-  border-radius: 0.25rem;
-  border: 1px solid var(--color-accent-border);
-  background-color: var(--color-accent-subtle);
-  color: var(--color-accent);
+  width: 2.125rem;
+  height: 2.125rem;
+  min-width: 2.125rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-danger-border);
+  background-color: var(--color-danger-subtle);
+  color: var(--color-danger);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-icon-danger:hover:not(:disabled) {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
   color: #ffffff;
 }
 
 .btn-icon-danger:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-danger);
 }
 
-/* Form Controls */
+/* --------------------------------------------------------------------------
+   Form Controls
+   -------------------------------------------------------------------------- */
+.form-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.375rem;
+}
+
 .form-input,
 .form-select,
 .form-textarea {
   width: 100%;
-  background-color: #f8fafc;
-  border: 1px solid #cbd5e1;
-  color: #0f172a;
-  border-radius: 0.375rem;
-  padding: 0.5rem 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+  padding: 0.5625rem 0.75rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.form-input:hover:not(:disabled):not(:focus),
+.form-select:hover:not(:disabled):not(:focus),
+.form-textarea:hover:not(:disabled):not(:focus) {
+  border-color: #94a3b8;
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
   background-color: #ffffff;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
   outline: none;
+}
+
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
 }
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 /* Invalid form controls */
@@ -270,8 +410,72 @@
 input.ng-invalid.ng-touched,
 select.ng-invalid.ng-touched,
 textarea.ng-invalid.ng-touched {
-  border-color: var(--color-accent);
-  background-color: rgba(254, 242, 242, 0.5);
+  border-color: var(--color-danger);
+  background-color: rgba(254, 242, 242, 0.45);
+}
+
+.form-input.is-invalid:focus,
+.form-select.is-invalid:focus,
+.form-textarea.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces, Cards & Progress
+   -------------------------------------------------------------------------- */
+.af-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.af-card-interactive {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.af-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.af-progress-track {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+}
+
+.af-progress-bar {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+/* Loading Skeleton */
+.af-skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: af-shimmer 1.4s infinite linear;
+  border-radius: var(--radius-md);
+}
+
+@keyframes af-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* Spinner */
@@ -288,7 +492,7 @@ textarea.ng-invalid.ng-touched {
   }
 }
 
-/* Hide scrollbars for clean horizontal nav */
+/* Hide scrollbars for clean nav/rail */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

@@ -128,6 +128,23 @@ export class ReportsPage {
     });
   });
 
+  statusBarClass(status: string): string {
+    switch (status) {
+      case 'TODO':
+        return 'bg-slate-500';
+      case 'IN_PROGRESS':
+        return 'bg-blue-600';
+      case 'IN_REVIEW':
+        return 'bg-purple-600';
+      case 'DONE':
+        return 'bg-green-600';
+      case 'BLOCKED':
+        return 'bg-red-600';
+      default:
+        return 'bg-slate-500';
+    }
+  }
+
   exportCsv(): void {
     const rows = ['Titre,Statut,Priorité,Date limite'];
     for (const t of this.filteredTasks()) {

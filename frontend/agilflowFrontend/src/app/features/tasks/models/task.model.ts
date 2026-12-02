@@ -1,5 +1,16 @@
 import { TaskPriority, TaskStatus } from '../../../shared/models/enums';
 
+export interface TaskHistoryResponse {
+  id: string;
+  action: string;
+  oldValue: string | null;
+  newValue: string | null;
+  description: string | null;
+  taskId: string | null;
+  performedById: string | null;
+  createdAt: string | null;
+}
+
 export interface TaskResponse {
   id: string;
   title: string;

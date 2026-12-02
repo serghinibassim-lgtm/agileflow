@@ -49,6 +49,7 @@ export class BacklogListPage {
   );
 
   readonly items = signal<BacklogItemResponse[]>([]);
+  readonly loading = signal(true);
   readonly criteria = signal<AcceptanceCriterionResponse[]>([]);
   readonly projects = signal<ProjectResponse[]>([]);
   readonly projectFilter = signal<string>(this.route.snapshot.queryParamMap.get('projectId') ?? '');
@@ -95,7 +96,12 @@ export class BacklogListPage {
   }
 
   load(): void {
-    this.backlogService.findAll().subscribe((items) => this.items.set(items));
+    this.loading.set(true);
+    this.backlogService.findAll().subscribe({
+      next: (items) => this.items.set(items),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
+    });
     this.backlogService.findAcceptanceCriteria().subscribe((criteria) => this.criteria.set(criteria));
   }
 
@@ -115,6 +121,14 @@ export class BacklogListPage {
 
   criteriaCount(itemId: string): number {
     return this.criteria().filter((criterion) => criterion.backlogItemId === itemId).length;
+  }
+
+  priorityClass(priority: number | null): string {
+    if (priority === null) return 'text-slate-500';
+    if (priority <= 1) return 'text-red-600';
+    if (priority === 2) return 'text-orange-600';
+    if (priority === 3) return 'text-amber-600';
+    return 'text-slate-600';
   }
 
   openCreate(): void {

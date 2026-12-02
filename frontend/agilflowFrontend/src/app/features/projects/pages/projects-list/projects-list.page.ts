@@ -49,6 +49,7 @@ export class ProjectsListPage {
   );
 
   readonly projects = signal<ProjectResponse[]>([]);
+  readonly loading = signal(true);
   readonly statuses = Object.values(ProjectStatus);
   statusFilter = '';
 
@@ -62,7 +63,12 @@ export class ProjectsListPage {
   }
 
   load(): void {
-    this.projectService.findAll().subscribe((projects) => this.projects.set(projects));
+    this.loading.set(true);
+    this.projectService.findAll().subscribe({
+      next: (projects) => this.projects.set(projects),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
+    });
   }
 
   statusLabel(status: ProjectStatus): string {

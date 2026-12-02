@@ -4,7 +4,7 @@
     <h2 class="text-base font-bold text-slate-900 tracking-tight">
       Sprint backlog · {{ data.sprint.name }}
     </h2>
-    <p class="text-xs text-slate-500 mt-0.5">Associez les éléments du Product Backlog à ce sprint.</p>
+    <p class="text-sm text-slate-500 mt-0.5">Associez les éléments du Product Backlog à ce sprint.</p>
   </div>
   <button
     type="button"
@@ -26,13 +26,13 @@
 
       <div class="grid gap-3 sm:grid-cols-[1fr_120px]">
         <div>
-          <label for="sprint-backlog-item" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+          <label for="sprint-backlog-item" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
             Élément du backlog *
           </label>
           <select
             id="sprint-backlog-item"
             [formControl]="backlogItemControl"
-            class="form-select text-xs"
+            class="form-select text-sm"
           >
             <option value="">Sélectionner un élément...</option>
             @for (item of availableBacklogItems(); track item.id) {
@@ -42,7 +42,7 @@
         </div>
 
         <div>
-          <label for="sprint-item-points" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+          <label for="sprint-item-points" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
             Points *
           </label>
           <input
@@ -50,13 +50,13 @@
             type="number"
             min="1"
             [formControl]="pointsControl"
-            class="form-input text-xs tabular-nums text-center"
+            class="form-input text-sm tabular-nums text-center"
           />
         </div>
       </div>
 
       <div>
-        <label for="sprint-item-notes" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">
+        <label for="sprint-item-notes" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
           Notes (optionnel)
         </label>
         <input
@@ -64,7 +64,7 @@
           type="text"
           [formControl]="notesControl"
           placeholder="Remarques ou contraintes pour ce sprint..."
-          class="form-input text-xs"
+          class="form-input text-sm"
         />
       </div>
 
@@ -93,8 +93,8 @@
         @for (item of currentSprintItems(); track item.id) {
           <div class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
             <div class="min-w-0">
-              <p class="text-xs font-bold text-slate-900 truncate">{{ backlogTitle(item.backlogItemId) }}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">
+              <p class="text-sm font-bold text-slate-900 truncate">{{ backlogTitle(item.backlogItemId) }}</p>
+              <p class="text-sm text-slate-500 mt-0.5">
                 <span class="font-semibold text-slate-700 tabular-nums">{{ item.plannedStoryPoints }} pt(s)</span>
                 @if (item.notes) {
                   · {{ item.notes }}

@@ -23,13 +23,19 @@
     }
   </app-page-header>
 
-  @if (filteredItems().length) {
+  @if (loading()) {
+    <div class="af-card p-5 space-y-3">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="af-skeleton h-8 w-full"></div>
+      }
+    </div>
+  } @else if (filteredItems().length) {
     <!-- Table Container: white card, subtle border, moderate radius -->
     <div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
               <th scope="col" class="py-3 px-4 cursor-pointer select-none hover:text-slate-900" (click)="setSort('title')">
                 <div class="flex items-center gap-1">
                   <span>Élément</span>
@@ -66,12 +72,12 @@
               <th scope="col" class="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-xs">
+          <tbody class="divide-y divide-slate-100 text-sm">
             @for (item of paginatedItems(); track item.id) {
               <tr class="hover:bg-slate-50 transition-colors">
                 <td class="py-3.5 px-4 min-w-56">
                   <p class="font-bold text-slate-900">{{ item.title }}</p>
-                  <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                  <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">
                     {{ item.description || 'Sans description' }}
                   </p>
                 </td>
@@ -81,8 +87,10 @@
                 <td class="py-3.5 px-4 whitespace-nowrap">
                   <app-status-badge [value]="item.status" kind="backlog" />
                 </td>
-                <td class="py-3.5 px-4 whitespace-nowrap font-medium text-slate-800 tabular-nums">
-                  {{ item.priority ?? '—' }}
+                <td class="py-3.5 px-4 whitespace-nowrap tabular-nums">
+                  <span class="inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-bold border border-slate-200 bg-slate-50" [class]="priorityClass(item.priority)">
+                    {{ item.priority ?? '—' }}
+                  </span>
                 </td>
                 <td class="py-3.5 px-4 whitespace-nowrap font-medium text-slate-800 tabular-nums">
                   {{ item.storyPoints ?? '—' }}
@@ -96,7 +104,7 @@
                     <span class="material-symbols-outlined text-[16px]">checklist</span>
                     Critères
                     @if (criteriaCount(item.id)) {
-                      <span class="ml-1 inline-flex items-center justify-center rounded-full bg-slate-900 text-white text-[10px] font-bold px-1.5 py-0.2 tabular-nums">
+                      <span class="ml-1 inline-flex items-center justify-center rounded-full bg-indigo-600 text-white text-xs font-bold px-1.5 py-0.2 tabular-nums">
                         {{ criteriaCount(item.id) }}
                       </span>
                     }

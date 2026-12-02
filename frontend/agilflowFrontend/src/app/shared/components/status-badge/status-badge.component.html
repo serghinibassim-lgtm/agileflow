@@ -1,6 +1,9 @@
 <span
-  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border tabular-nums tracking-wide whitespace-nowrap"
+  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold border tabular-nums whitespace-nowrap"
   [class]="badgeClass"
 >
+  @if (showDot) {
+    <span class="h-1.5 w-1.5 rounded-full shrink-0" [class]="dotClass" aria-hidden="true"></span>
+  }
   {{ label }}
 </span>

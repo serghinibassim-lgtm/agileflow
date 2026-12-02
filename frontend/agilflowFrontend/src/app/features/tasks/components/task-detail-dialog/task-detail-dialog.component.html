@@ -1,10 +1,10 @@
 <!-- Modal Header -->
 <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
   <div class="min-w-0 pr-4">
-    <h2 class="text-base font-bold text-slate-900 tracking-tight truncate">
+    <h2 class="text-lg font-bold text-slate-900 tracking-tight truncate">
       {{ task.title }}
     </h2>
-    <p class="text-xs text-slate-500 mt-0.5">Détails de la tâche, contexte et activité.</p>
+    <p class="text-sm text-slate-500 mt-0.5">Détails de la tâche, contexte et activité.</p>
   </div>
   <button
     type="button"
@@ -23,61 +23,93 @@
     <app-status-badge [value]="task.status" kind="task" />
     <app-status-badge [value]="task.priority" kind="priority" />
 
-    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium border border-slate-300 bg-slate-50 text-slate-800">
-      <span class="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-white text-[8px] font-bold">
-        {{ userName(task.assignedToId) | initials }}
-      </span>
+    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium border border-slate-300 bg-slate-50 text-slate-800">
+      @if (userPhoto(task.assignedToId)) {
+        <img [src]="userPhoto(task.assignedToId)" alt="Photo" class="h-5 w-5 rounded-full object-cover border border-slate-200" />
+      } @else {
+        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white text-[10px] font-bold">
+          {{ userName(task.assignedToId) | initials }}
+        </span>
+      }
       {{ userName(task.assignedToId) }}
     </span>
   </div>
 
   <!-- Description -->
   @if (task.description) {
-    <div class="rounded border border-slate-200 bg-slate-50/50 p-3.5 text-xs text-slate-700 leading-relaxed">
+    <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-700 leading-relaxed">
       {{ task.description }}
     </div>
   }
 
   <!-- Metadata Grid -->
-  <div class="grid grid-cols-2 gap-3 border-t border-b border-slate-100 py-3 text-xs">
+  <div class="grid grid-cols-2 gap-4 border-t border-b border-slate-100 py-4 text-sm">
     <div>
-      <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-        <span class="material-symbols-outlined text-[13px]">calendar_today</span>
+      <span class="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+        <span class="material-symbols-outlined text-[14px]">calendar_today</span>
         Échéance
       </span>
-      <span class="mt-0.5 block font-medium text-slate-900 tabular-nums">{{ dueDateLabel() }}</span>
+      <span class="mt-1 block font-medium text-slate-900 tabular-nums">{{ dueDateLabel() }}</span>
     </div>
     <div>
-      <span class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-        <span class="material-symbols-outlined text-[13px]">assignment</span>
+      <span class="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+        <span class="material-symbols-outlined text-[14px]">assignment</span>
         Sprint Backlog
       </span>
-      <span class="mt-0.5 block font-medium text-slate-900 truncate">{{ sprintItemLabel() }}</span>
+      <span class="mt-1 block font-medium text-slate-900 truncate">{{ sprintItemLabel() }}</span>
+    </div>
+  </div>
+
+  <!-- History Section -->
+  <div class="space-y-2.5">
+    <h3 class="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+      <span class="material-symbols-outlined text-[18px] text-slate-500">history</span>
+      Historique ({{ history().length }})
+    </h3>
+    <div class="space-y-2">
+      @for (entry of history(); track entry.id) {
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+          <span class="font-semibold text-slate-900">{{ entry.action }}</span>
+          @if (entry.description) { — {{ entry.description }} }
+          <span class="block text-xs text-slate-500 mt-1">{{ entry.createdAt }}</span>
+        </div>
+      } @empty {
+        <p class="rounded-lg border border-dashed border-slate-200 py-4 text-center text-sm text-slate-500">
+          Aucun historique pour cette tâche.
+        </p>
+      }
     </div>
   </div>
 
   <!-- Comments Section -->
   <div class="space-y-3">
-    <h3 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900">
-      <span class="material-symbols-outlined text-[16px] text-slate-500">comment</span>
+    <h3 class="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+      <span class="material-symbols-outlined text-[18px] text-slate-500">comment</span>
       Commentaires ({{ commentsForTask().length }})
     </h3>
 
     <!-- Comments List -->
     <div class="space-y-2.5">
       @for (comment of commentsForTask(); track comment.id) {
-        <div class="rounded border border-slate-200 bg-white p-3.5">
-          <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span class="flex items-center gap-1.5 font-semibold text-slate-800">
-              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-slate-700 text-[9px] font-bold">
-                {{ userName(comment.authorId) | initials }}
-              </span>
-              {{ userName(comment.authorId) }}
-            </span>
+        <div class="rounded-lg border border-slate-200 bg-white p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              @if (userPhoto(comment.authorId)) {
+                <img [src]="userPhoto(comment.authorId)" alt="Photo" class="h-7 w-7 rounded-full object-cover border border-slate-200 shrink-0" />
+              } @else {
+                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0">
+                  {{ userName(comment.authorId) | initials }}
+                </span>
+              }
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900 truncate">{{ userName(comment.authorId) }}</p>
+                <p class="text-xs text-slate-500">{{ comment.createdAt }}</p>
+              </div>
+            </div>
             @if (canDeleteComment(comment)) {
               <button
                 type="button"
-                class="btn-icon-danger w-6 h-6 min-w-6"
+                class="btn-icon-danger w-7 h-7 min-w-7"
                 (click)="removeComment(comment)"
                 title="Supprimer ce commentaire"
                 aria-label="Supprimer ce commentaire"
@@ -86,10 +118,10 @@
               </button>
             }
           </div>
-          <p class="text-xs text-slate-700 leading-relaxed">{{ comment.content }}</p>
+          <p class="text-sm text-slate-700 leading-relaxed">{{ comment.content }}</p>
         </div>
       } @empty {
-        <p class="rounded border border-dashed border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p class="rounded-lg border border-dashed border-slate-200 py-6 text-center text-sm text-slate-500">
           Aucun commentaire sur cette tâche.
         </p>
       }
@@ -101,7 +133,7 @@
         type="text"
         [formControl]="commentControl"
         placeholder="Ajouter un commentaire..."
-        class="form-input text-xs"
+        class="form-input text-sm"
         (keyup.enter)="addComment()"
       />
       <button

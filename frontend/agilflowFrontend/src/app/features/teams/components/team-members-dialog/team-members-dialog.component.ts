@@ -89,6 +89,10 @@ export class TeamMembersDialogComponent {
     return this.users().find((item) => item.userId === userId)?.email ?? '—';
   }
 
+  userPhoto(userId: string): string | null {
+    return this.users().find((item) => item.userId === userId)?.profilePhoto ?? null;
+  }
+
   close(): void {
     this.dialogRef.close(this.changed);
   }

@@ -21,20 +21,20 @@ export interface ProjectHistoryDialogData {
   standalone: true,
   template: `
     <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-      <h2 class="text-base font-bold text-slate-900">Historique – {{ data.projectName }}</h2>
+      <h2 class="text-lg font-bold text-slate-900">Historique – {{ data.projectName }}</h2>
       @if (!data.items.length) {
-        <p class="text-xs text-slate-500">Aucun historique disponible.</p>
+        <p class="text-sm text-slate-500">Aucun historique disponible.</p>
       }
-      <ul class="space-y-2">
+      <ul class="space-y-2.5">
         @for (item of data.items; track item.id) {
-          <li class="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
+          <li class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm">
             <div class="font-semibold text-slate-900">{{ item.action }}</div>
-            <div class="text-slate-600">{{ item.description }}</div>
-            <div class="text-[10px] text-slate-400 mt-1">{{ item.createdAt }}</div>
+            <div class="text-slate-600 mt-0.5">{{ item.description }}</div>
+            <div class="text-xs text-slate-500 mt-1.5">{{ item.createdAt }}</div>
           </li>
         }
       </ul>
-      <div class="flex justify-end">
+      <div class="flex justify-end pt-2">
         <button type="button" class="btn-secondary" (click)="dialogRef.close()">Fermer</button>
       </div>
     </div>

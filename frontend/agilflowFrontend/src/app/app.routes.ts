@@ -62,6 +62,18 @@ export const routes: Routes = [
           import('./features/reports/pages/reports-page/reports-page').then((m) => m.ReportsPage),
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('./features/profile/pages/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      {
+        path: 'users/:id/profile',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN_SYS', 'ADMIN_ORGANISATION'] },
+        loadComponent: () =>
+          import('./features/profile/pages/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      {
         path: 'users',
         canActivate: [roleGuard],
         data: { roles: ['ADMIN_SYS', 'ADMIN_ORGANISATION'] },

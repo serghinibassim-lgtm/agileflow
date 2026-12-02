@@ -7,6 +7,7 @@ export interface UserResponse {
   email: string;
   organizationId: string | null;
   roles: RoleName[];
+  profilePhoto?: string | null;
 }
 
 export interface CreateUserRequest {
@@ -24,4 +25,17 @@ export interface UpdateUserRequest {
   email: string;
   organizationId?: string | null;
   roleIds?: string[] | null;
+}
+
+
+export interface UpdateProfileRequest {
+  firstname: string;
+  lastname: string;
+  email: string;
+  profilePhoto?: string | null;
+}
+
+export interface ChangePasswordRequest {
+  oldPassword?: string | null;
+  newPassword: string;
 }

@@ -23,6 +23,8 @@ import { TaskService } from '../../services/task.service';
 interface BoardColumn {
   status: TaskStatus;
   label: string;
+  headerClass: string;
+  dotClass: string;
 }
 
 @Component({
@@ -42,16 +44,19 @@ export class TasksBoardPage {
   private readonly dialog = inject(DialogService);
 
   readonly tasks = signal<TaskResponse[]>([]);
+  readonly loading = signal(true);
   readonly comments = signal<CommentResponse[]>([]);
   readonly users = signal<UserResponse[]>([]);
+  readonly filterAssignedTo = signal<string | null>(null);
+  readonly filterStatus = signal<TaskStatus | null>(null);
   private draggedTask: TaskResponse | null = null;
 
   readonly columns: BoardColumn[] = [
-    { status: TaskStatus.TODO, label: 'À faire' },
-    { status: TaskStatus.IN_PROGRESS, label: 'En cours' },
-    { status: TaskStatus.IN_REVIEW, label: 'En revue' },
-    { status: TaskStatus.DONE, label: 'Terminé' },
-    { status: TaskStatus.BLOCKED, label: 'Bloqué' },
+    { status: TaskStatus.TODO, label: 'À faire', headerClass: 'border-slate-300', dotClass: 'bg-slate-500' },
+    { status: TaskStatus.IN_PROGRESS, label: 'En cours', headerClass: 'border-blue-300', dotClass: 'bg-blue-600' },
+    { status: TaskStatus.IN_REVIEW, label: 'En revue', headerClass: 'border-purple-300', dotClass: 'bg-purple-600' },
+    { status: TaskStatus.DONE, label: 'Terminé', headerClass: 'border-green-300', dotClass: 'bg-green-600' },
+    { status: TaskStatus.BLOCKED, label: 'Bloqué', headerClass: 'border-red-300', dotClass: 'bg-red-600' },
   ];
 
   constructor() {
@@ -60,12 +65,27 @@ export class TasksBoardPage {
   }
 
   load(): void {
-    this.taskService.findAll().subscribe((tasks) => this.tasks.set(tasks));
+    this.loading.set(true);
+    this.taskService.findAll(this.filterAssignedTo(), this.filterStatus()).subscribe({
+      next: (tasks) => this.tasks.set(tasks),
+      complete: () => this.loading.set(false),
+      error: () => this.loading.set(false),
+    });
     this.taskService.findComments().subscribe((comments) => this.comments.set(comments));
   }
 
   tasksByStatus(status: TaskStatus): TaskResponse[] {
     return this.tasks().filter((task) => task.status === status);
+  }
+
+  onFilterAssignedTo(value: string | null): void {
+    this.filterAssignedTo.set(value || null);
+    this.load();
+  }
+
+  onFilterStatus(value: string | null): void {
+    this.filterStatus.set(value ? (value as TaskStatus) : null);
+    this.load();
   }
 
   statusLabel(status: TaskStatus): string {
@@ -82,6 +102,11 @@ export class TasksBoardPage {
     }
     const user = this.users().find((item) => item.userId === userId);
     return user ? `${user.firstname} ${user.lastname}` : userId;
+  }
+
+  userPhoto(userId: string | null): string | null {
+    if (!userId) return null;
+    return this.users().find((item) => item.userId === userId)?.profilePhoto ?? null;
   }
 
   commentCount(taskId: string): number {
